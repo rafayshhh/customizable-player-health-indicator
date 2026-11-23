@@ -2,6 +2,31 @@
 
 All notable changes to the "Shhh Player Health Indicators" project will be documented in this file.
 
+## [1.1.0] - Lifesteal Server Compatibility & Complete Presets Overhaul
+
+### Lifesteal SMP Architecture:
+- **Unclamped Lifesteal Health Engine**: Fixed health clamping in `HealthInfo.of()` so player health pools beyond 20 HP (30, 40, 60, 100+ HP) are fully respected.
+- **Adaptive Max Health Memory Cache**: Added thread-safe client cache `MAX_HEALTH_CACHE` in `HealthTracker` that tracks and remembers each player's highest observed health. In Lifesteal battles, damaged players continue to display their accurate max health and percentage (e.g. `24/40` = 60%) instead of shrinking to `24/24` (100%).
+- **Multi-Slot & Custom Objective Scoreboard Fallback**: Expanded scoreboard detection across `DisplaySlot.BELOW_NAME`, `DisplaySlot.LIST` (player tab list), `ObjectiveCriteria.HEALTH`, and standard Lifesteal objectives (`health`, `hp`, `hearts`, `lifesteal`, `life`, `lifesteal_health`).
+
+### Visual Presets Overhaul:
+- **RPG Tiered Hearts for Classic Hearts (`HEARTS`)**:
+  - Automatically activates for high-health Lifesteal players (> 12 containers / > 24 HP).
+  - Replaces plain text with dynamic 10-heart tiers: Tier 1 (Crimson Red), Tier 2 (Radiant Gold), Tier 3 (Emerald Lime), Tier 4 (Diamond Aqua), Tier 5+ (Ender Magenta).
+  - Displays tier multiplier (`x2`), active tier hearts, missing hearts in previous tier color, numeric counter, and gold absorption (e.g. `x2 ❤❤❤❤❤❤❤❤❤❤ 34/40 (+4.0 💛)`).
+- **High-Contrast Compact Preset (`COMPACT`)**:
+  - Completely restyled with bold dynamic status color on current HP, dark slate `/` divider, silver max HP, and brilliant gold absorption tag (`❤ 34/40 HP (+4.0 💛)`).
+- **Smooth Solid Health Bar (`BAR`)**:
+  - Replaced blurry dithering `░` with deep charcoal background blocks `█`, forming a seamless, solid, high-definition health bar (`[██████████] 34/40 (+4.0 💛)`).
+- **Minimal Numeric Preset (`NUMERIC`)**:
+  - Upgraded to a clean tactical tournament badge (`❤ 34.0 / 40.0 HP (+4.0)`).
+- **New Dedicated Preset: Lifesteal (`LIFESTEAL`)**:
+  - Provides a dual Heart and HP readout tailored specifically for Lifesteal SMP communication: `❤ 17/20 Hearts  34/40 HP (+4.0 💛)`.
+
+### Settings Menu Enhancements:
+- Added dedicated toggle button for **Public / Lifesteal Server Fallback**.
+- Tightened widget spacing in `ShhhHealthConfigScreen` for improved presentation on all GUI scales.
+
 ## [1.0.0] - Official Release - Modern Overhead Health Indicators for Fabric 26.3
 
 **Shhh Player Health Indicators v1.0.0** is the debut release for Minecraft 26.3 on Fabric (Client-Only).

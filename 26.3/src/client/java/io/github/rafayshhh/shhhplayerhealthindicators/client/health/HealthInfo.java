@@ -11,7 +11,7 @@ public record HealthInfo(
 	float percentage
 ) {
 	public static HealthInfo of(float health, float maxHealth, float absorption) {
-		float safeMax = Math.max(1.0f, maxHealth);
+		float safeMax = Math.max(1.0f, Math.max(maxHealth, health));
 		float safeHealth = Math.clamp(health, 0.0f, safeMax);
 		float safeAbsorption = Math.max(0.0f, absorption);
 		float pct = Math.clamp(safeHealth / safeMax, 0.0f, 1.0f);

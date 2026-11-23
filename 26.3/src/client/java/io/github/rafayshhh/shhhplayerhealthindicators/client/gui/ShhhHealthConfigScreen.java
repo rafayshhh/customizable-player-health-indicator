@@ -28,7 +28,7 @@ public class ShhhHealthConfigScreen extends Screen {
 	protected void init() {
 		this.layout.addTitleHeader(this.title, this.font);
 
-		LinearLayout content = LinearLayout.vertical().spacing(6);
+		LinearLayout content = LinearLayout.vertical().spacing(4);
 
 		// 1. Master Enable Toggle
 		Button enableButton = Button.builder(
@@ -142,9 +142,22 @@ public class ShhhHealthConfigScreen extends Screen {
 		content.addChild(colorGradingButton);
 		addRenderableWidget(colorGradingButton);
 
+		// 9. Scoreboard / Public Server Fallback
+		Button scoreboardButton = Button.builder(
+			getScoreboardMessage(),
+			button -> {
+				ShhhHealthConfig config = ShhhHealthConfig.get();
+				config.scoreboardFallback = !config.scoreboardFallback;
+				ShhhHealthConfig.save();
+				button.setMessage(getScoreboardMessage());
+			}
+		).width(210).build();
+		content.addChild(scoreboardButton);
+		addRenderableWidget(scoreboardButton);
+
 		this.layout.addToContents(content);
 
-		// 9. Done Button
+		// 10. Done Button
 		Button doneButton = Button.builder(CommonComponents.GUI_DONE, button -> onClose()).width(210).build();
 		this.layout.addToFooter(doneButton);
 		addRenderableWidget(doneButton);
@@ -209,6 +222,13 @@ public class ShhhHealthConfigScreen extends Screen {
 		return CommonComponents.optionStatus(
 			Component.translatable("shhh-player-health-indicators.config.color_grading"),
 			ShhhHealthConfig.get().colorGrading
+		);
+	}
+
+	private Component getScoreboardMessage() {
+		return CommonComponents.optionStatus(
+			Component.translatable("shhh-player-health-indicators.config.scoreboard_fallback"),
+			ShhhHealthConfig.get().scoreboardFallback
 		);
 	}
 }

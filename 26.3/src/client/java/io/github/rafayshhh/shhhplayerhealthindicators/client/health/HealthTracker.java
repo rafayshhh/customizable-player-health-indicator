@@ -6,13 +6,24 @@ import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.ReadOnlyScoreInfo;
+import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.criteria.ObjectiveCriteria;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Health resolution engine that extracts entity health and absorption,
- * with graceful scoreboard fallback support for public servers.
+ * with adaptive Lifesteal max-health tracking and multi-slot scoreboard fallback.
  */
 public class HealthTracker {
+	// Adaptive cache storing highest observed health to maintain accurate maxHealth during combat on Lifesteal servers
+	private static final Map<UUID, Float> MAX_HEALTH_CACHE = new ConcurrentHashMap<>();
+	private static final String[] COMMON_LIFESTEAL_OBJECTIVES = {
+		"health", "hp", "hearts", "lifesteal", "life", "lifesteal_health"
+	};
 
 	public static HealthInfo extract(Avatar entity) {
 		if (entity == null) {
@@ -29,34 +40,94 @@ public class HealthTracker {
 			float health = mc.player.getHealth();
 			float maxHealth = mc.player.getMaxHealth();
 			float absorption = mc.player.getAbsorptionAmount();
-			return HealthInfo.of(health, maxHealth, absorption);
+
+			float effectiveMax = updateMaxHealth(mc.player.getUUID(), health, maxHealth);
+			return HealthInfo.of(health, effectiveMax, absorption);
+		}
+
+		UUID uuid = entity.getUUID();
+		if (entity.isDeadOrDying()) {
+			MAX_HEALTH_CACHE.remove(uuid);
 		}
 
 		float health = entity.getHealth();
 		float maxHealth = entity.getMaxHealth();
 		float absorption = entity.getAbsorptionAmount();
 
-		// Fallback for public servers: check belowName / list health scoreboard
+		// Fallback for public/Lifesteal servers: check belowName, tab list, or custom objectives
 		if (ShhhHealthConfig.get().scoreboardFallback && mc.level != null) {
-			Scoreboard scoreboard = mc.level.getScoreboard();
-			Objective belowNameObj = scoreboard.getDisplayObjective(DisplaySlot.BELOW_NAME);
-			if (belowNameObj != null) {
-				ReadOnlyScoreInfo scoreInfo = scoreboard.getPlayerScoreInfo(entity, belowNameObj);
-				if (scoreInfo != null) {
-					int scoreVal = scoreInfo.value();
-					if (scoreVal > 0) {
-						// When server masks raw entity health or clamps it, use scoreboard score
-						if (health <= 0.0f || health == 20.0f) {
-							health = (float) scoreVal;
-							if (health > maxHealth) {
-								maxHealth = health;
-							}
-						}
-					}
+			Float scoreboardHealth = getScoreboardHealth(mc.level.getScoreboard(), entity);
+			if (scoreboardHealth != null && scoreboardHealth > 0.0f) {
+				// Use scoreboard health if raw entity health is masked, default 20.0f, or higher
+				if (health <= 0.0f || health == 20.0f || scoreboardHealth > health) {
+					health = scoreboardHealth;
 				}
 			}
 		}
 
-		return HealthInfo.of(health, maxHealth, absorption);
+		float effectiveMax = updateMaxHealth(uuid, health, maxHealth);
+		return HealthInfo.of(health, effectiveMax, absorption);
+	}
+
+	private static float updateMaxHealth(UUID uuid, float health, float maxHealth) {
+		float observedHighest = Math.max(maxHealth, health);
+		if (MAX_HEALTH_CACHE.size() > 500) {
+			MAX_HEALTH_CACHE.clear();
+		}
+		Float cached = MAX_HEALTH_CACHE.compute(uuid, (k, prev) -> prev == null ? observedHighest : Math.max(prev, observedHighest));
+		return Math.max(maxHealth, cached != null ? cached : observedHighest);
+	}
+
+	private static Float getScoreboardHealth(Scoreboard scoreboard, Avatar entity) {
+		if (scoreboard == null || entity == null) {
+			return null;
+		}
+
+		// 1. Check DisplaySlot.BELOW_NAME
+		Objective obj = scoreboard.getDisplayObjective(DisplaySlot.BELOW_NAME);
+
+		// 2. Fallback to DisplaySlot.LIST (player list/tab health)
+		if (obj == null) {
+			obj = scoreboard.getDisplayObjective(DisplaySlot.LIST);
+		}
+
+		// 3. Fallback to objective with ObjectiveCriteria.HEALTH
+		if (obj == null) {
+			for (Objective candidate : scoreboard.getObjectives()) {
+				if (candidate.getCriteria() == ObjectiveCriteria.HEALTH) {
+					obj = candidate;
+					break;
+				}
+			}
+		}
+
+		// 4. Fallback to common Lifesteal objective names
+		if (obj == null) {
+			for (String name : COMMON_LIFESTEAL_OBJECTIVES) {
+				obj = scoreboard.getObjective(name);
+				if (obj != null) {
+					break;
+				}
+			}
+		}
+
+		if (obj == null) {
+			return null;
+		}
+
+		// Read score using entity, falling back to name-only ScoreHolder
+		ReadOnlyScoreInfo scoreInfo = scoreboard.getPlayerScoreInfo(entity, obj);
+		if (scoreInfo == null) {
+			String name = entity.getScoreboardName();
+			if (name != null && !name.isEmpty()) {
+				scoreInfo = scoreboard.getPlayerScoreInfo(ScoreHolder.forNameOnly(name), obj);
+			}
+		}
+
+		if (scoreInfo != null && scoreInfo.value() > 0) {
+			return (float) scoreInfo.value();
+		}
+
+		return null;
 	}
 }

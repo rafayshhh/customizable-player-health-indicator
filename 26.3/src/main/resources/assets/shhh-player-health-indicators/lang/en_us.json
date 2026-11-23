@@ -18,9 +18,10 @@
 	"shhh-player-health-indicators.config.scoreboard_fallback": "Public Server Fallback",
 
 	"shhh-player-health-indicators.preset.hearts": "Classic Hearts",
-	"shhh-player-health-indicators.preset.compact": "Compact (❤ 20/20)",
-	"shhh-player-health-indicators.preset.bar": "Health Bar [████░░]",
-	"shhh-player-health-indicators.preset.numeric": "Minimal (20 HP)",
+	"shhh-player-health-indicators.preset.compact": "Compact (❤ 34/40)",
+	"shhh-player-health-indicators.preset.bar": "Health Bar [██████]",
+	"shhh-player-health-indicators.preset.numeric": "Minimal (34 HP)",
+	"shhh-player-health-indicators.preset.lifesteal": "Lifesteal (17/20 Hearts)",
 
 	"shhh-player-health-indicators.position.above": "Above Name Tag",
 	"shhh-player-health-indicators.position.below": "Below Name Tag",

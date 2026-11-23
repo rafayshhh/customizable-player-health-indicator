@@ -5,10 +5,17 @@
 
 ## Key Subsystems
 
-### 1. Dual Health Resolution Engine (`HealthTracker`)
+### 1. Adaptive Lifesteal Health Resolution Engine (`HealthTracker`)
 - **Entity Data (Primary)**: Directly extracts `Avatar.getHealth()`, `getMaxHealth()`, and `getAbsorptionAmount()`.
+- **Adaptive Lifesteal Max Health Memory Cache**: In Lifesteal SMP, players can have 40 to 100+ max HP. When players take damage, if the server does not continuously synchronize the `generic.max_health` attribute, the client tracks and retains the highest observed health in a thread-safe `MAX_HEALTH_CACHE`. This guarantees health percentages (e.g., `24/40` = 60%) remain accurate instead of dropping to `24/24` (100%).
+- **Lifesteal Unclamped Math**: `HealthInfo.of()` dynamically computes `safeMax = Math.max(1.0f, Math.max(maxHealth, health))`, preventing high health values (> 20 HP) from being artificially clamped.
+- **Multi-Slot & Custom Objective Scoreboard Fallback**: On public/Lifesteal servers (Paper, Purpur, Spigot) that mask or debounce raw entity packets, automatically detects health across:
+  1. `DisplaySlot.BELOW_NAME`
+  2. `DisplaySlot.LIST` (player tab list)
+  3. `ObjectiveCriteria.HEALTH`
+  4. Common Lifesteal objective names: `health`, `hp`, `hearts`, `lifesteal`, `life`, `lifesteal_health`.
+  Gracefully falls back to username-based `ScoreHolder.forNameOnly(...)` when needed.
 - **Golden Apple & Enchanted Golden Apple Support**: Accurately accounts for Absorption status effect health (+4.0 absorption for standard Golden Apple = 2 golden hearts; +16.0 absorption for Enchanted Golden Apple = 8 golden hearts).
-- **Public Server Fallback (Scoreboard)**: On public competitive servers (e.g., Hypixel, Bedwars, UHC) that mask or debounce entity health tracked data, automatically reads `DisplaySlot.BELOW_NAME` and `DisplaySlot.LIST` objectives using non-mutating `Scoreboard.getPlayerScoreInfo`.
 - **Local Player 3rd Person View**: When `showSelf` is enabled, reads local `Minecraft.getInstance().player` for testing and vanity.
 
 ### 2. Minecraft 26.3 RenderState Pipeline & Duck Typing
@@ -24,10 +31,13 @@ In modern Minecraft (1.21.2+ / 26.3), rendering is split into two phases:
    - Respects shaders, Sodium, and Iris by staying in the official submit pipeline.
 
 ### 3. Presets & Formatting (`HealthComponentBuilder`)
-- **Classic Hearts (`HEARTS`)**: Renders vanilla red hearts (`❤`), dark gray empty heart containers, and golden absorption hearts.
-- **Compact (`COMPACT`)**: `❤ 20/20` + gold `+4.0 💛`.
-- **Health Bar (`BAR`)**: Visual progress bar `[████████░░] 16.0 (+4.0)`.
-- **Minimal Numeric (`NUMERIC`)**: Clean text `20.0 HP (+4.0)` with dynamic color grading (Green -> Yellow -> Orange -> Red).
+- **Classic Hearts (`HEARTS`)**:
+  - *Standard (<= 12 hearts / 24 HP)*: Full vibrant red hearts (`❤`), coral half hearts, deep charcoal containers (`0x2E2E2E`), and golden absorption hearts.
+  - *High Health / Lifesteal (> 12 hearts / 24 HP)*: **RPG Tiered Hearts** with tier indicator (e.g. `x2 ❤❤❤❤❤❤❤❤❤❤ 34/40 (+4.0 💛)`). Tiers change dynamically every 10 hearts: Tier 1 (Crimson Red), Tier 2 (Radiant Gold), Tier 3 (Emerald Lime), Tier 4 (Diamond Aqua), Tier 5+ (Ender Magenta).
+- **Compact (`COMPACT`)**: High-contrast HUD style (`❤ 34/40 HP (+4.0 💛)`) with dynamic status coloring on current HP, muted slate `/` divider, silver max HP, and brilliant gold absorption.
+- **Health Bar (`BAR`)**: Solid, non-dithered 10-segment bar (`[██████████] 34/40 (+4.0 💛)`) with deep charcoal empty background and gold absorption extensions.
+- **Minimal Numeric (`NUMERIC`)**: Ultra-clean tactical badge (`❤ 34.0 / 40.0 HP (+4.0)`).
+- **Lifesteal (`LIFESTEAL`)**: Dual Heart + HP display tailored for Lifesteal SMP communication: `❤ 17/20 Hearts  34/40 HP (+4.0 💛)`.
 
 ### 4. In-Game Settings UI (`ShhhHealthConfigScreen`)
 - Built using vanilla Minecraft's `HeaderAndFooterLayout` and `LinearLayout` without external GUI dependencies.
