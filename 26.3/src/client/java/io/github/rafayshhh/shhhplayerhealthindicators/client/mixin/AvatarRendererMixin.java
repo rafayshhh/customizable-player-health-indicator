@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.rafayshhh.shhhplayerhealthindicators.client.config.ShhhHealthConfig;
 import io.github.rafayshhh.shhhplayerhealthindicators.client.health.HealthInfo;
 import io.github.rafayshhh.shhhplayerhealthindicators.client.health.HealthTracker;
+import io.github.rafayshhh.shhhplayerhealthindicators.client.render.HealthRenderStateAccessor;
 import io.github.rafayshhh.shhhplayerhealthindicators.client.render.HealthRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;

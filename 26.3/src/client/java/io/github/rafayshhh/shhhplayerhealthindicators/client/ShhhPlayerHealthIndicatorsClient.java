@@ -46,7 +46,7 @@ public class ShhhPlayerHealthIndicatorsClient implements ClientModInitializer {
 
 		// 2. Register tick listener for responsive keybind handling
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (client.player == null) {
+			if (client.player == null || client.gui.screen() != null) {
 				return;
 			}
 

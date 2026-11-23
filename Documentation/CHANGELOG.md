@@ -29,3 +29,8 @@ All notable changes to the "Shhh Player Health Indicators" project will be docum
 - **Streamlined Keybindings**:
   - `F12`: Toggle Health Indicators ON/OFF with system message feedback.
   - `0`: Open Settings Screen.
+
+### Hotfixes & Stability Improvements:
+- **Mixin Package Isolation Fix**: Relocated `HealthRenderStateAccessor` from `client.mixin` to `client.render` to prevent SpongePowered Mixin `IllegalClassLoadError` on game startup.
+- **Third-Person Attachment Fallback**: Added fallback `nameTagAttachment` vector (`state.boundingBoxHeight + 0.5`) in `HealthRenderer` ensuring the local player's health indicator renders in F5 third-person mode even when vanilla nameplates are suppressed.
+- **Keybind Screen Guard**: Added active screen check (`client.gui.screen() != null`) to keybinding tick handlers so typing numbers (such as `0`) in chat, commands, or containers does not accidentally open the configuration screen.

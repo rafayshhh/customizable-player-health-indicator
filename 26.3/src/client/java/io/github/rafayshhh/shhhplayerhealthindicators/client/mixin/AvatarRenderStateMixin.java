@@ -1,6 +1,7 @@
 package io.github.rafayshhh.shhhplayerhealthindicators.client.mixin;
 
 import io.github.rafayshhh.shhhplayerhealthindicators.client.health.HealthInfo;
+import io.github.rafayshhh.shhhplayerhealthindicators.client.render.HealthRenderStateAccessor;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;

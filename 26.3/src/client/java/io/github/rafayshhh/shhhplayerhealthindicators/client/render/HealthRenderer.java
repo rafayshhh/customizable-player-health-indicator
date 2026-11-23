@@ -5,11 +5,11 @@ import io.github.rafayshhh.shhhplayerhealthindicators.client.config.IndicatorPos
 import io.github.rafayshhh.shhhplayerhealthindicators.client.config.ShhhHealthConfig;
 import io.github.rafayshhh.shhhplayerhealthindicators.client.health.HealthComponentBuilder;
 import io.github.rafayshhh.shhhplayerhealthindicators.client.health.HealthInfo;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.mixin.HealthRenderStateAccessor;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Renders the player health indicator in 3D world space using native billboarded submitNameTag.
@@ -21,10 +21,6 @@ public class HealthRenderer {
 	public static void render(AvatarRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
 		ShhhHealthConfig config = ShhhHealthConfig.get();
 		if (!config.enabled) {
-			return;
-		}
-
-		if (state.nameTagAttachment == null) {
 			return;
 		}
 
@@ -53,22 +49,31 @@ public class HealthRenderer {
 			return;
 		}
 
+		Vec3 attachment = state.nameTagAttachment != null 
+			? state.nameTagAttachment 
+			: new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0);
+
 		poseStack.pushPose();
 
 		int yOffset = state.showExtraEars ? -10 : 0;
 
 		// Calculate vertical offset relative to name tag
-		if (config.position == IndicatorPosition.ABOVE_NAME) {
-			float extraY = (state.scoreText != null ? 2 : 1) * LINE_HEIGHT_OFFSET;
-			poseStack.translate(0.0f, extraY, 0.0f);
-		} else {
-			float extraY = -LINE_HEIGHT_OFFSET;
+		float extraY = 0.0f;
+		if (state.nameTag != null || state.scoreText != null) {
+			if (config.position == IndicatorPosition.ABOVE_NAME) {
+				extraY = (state.scoreText != null && state.nameTag != null ? 2 : 1) * LINE_HEIGHT_OFFSET;
+			} else {
+				extraY = -LINE_HEIGHT_OFFSET;
+			}
+		}
+
+		if (extraY != 0.0f) {
 			poseStack.translate(0.0f, extraY, 0.0f);
 		}
 
 		submitNodeCollector.submitNameTag(
 			poseStack,
-			state.nameTagAttachment,
+			attachment,
 			yOffset,
 			healthText,
 			!state.isDiscrete,

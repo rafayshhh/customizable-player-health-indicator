@@ -36,6 +36,11 @@ In modern Minecraft (1.21.2+ / 26.3), rendering is split into two phases:
 - Cycle buttons for Presets and Positioning.
 - Integrated into ModMenu via `ModMenuIntegration`.
 
-### 5. Streamlined Keybindings
-- **Toggle Indicators**: Default key `F12` (turns indicators ON or OFF with actionbar feedback).
+### 5. Streamlined Keybindings & Chat Guards
+- **Toggle Indicators**: Default key `F12` (turns indicators ON or OFF with actionbar/chat feedback).
 - **Open Settings**: Default key `0` (opens `ShhhHealthConfigScreen`).
+- **Chat & Screen Guard**: All keybind click handlers verify `client.gui.screen() == null` before consuming clicks, preventing accidental screen opens when typing in chat, searching creative tabs, or naming anvils.
+
+### 6. SpongePowered Mixin Class Loading Isolation
+- **Package Separation**: Interface duck typing definitions (such as `HealthRenderStateAccessor`) are strictly placed in non-mixin packages (`client.render`) rather than `client.mixin`. In modern SpongePowered Mixin, referencing a class directly from a mixin package throws an `IllegalClassLoadError`.
+- **Third-Person Local Player Fallback**: In vanilla 26.3 `AvatarRenderer.extractRenderState`, `nameTagAttachment` is only calculated if `shouldShowName` returns true (which is false for the local player). `HealthRenderer` provides an automated fallback vector of `new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0)` to ensure `showSelf` in third-person view (F5) displays seamlessly.
