@@ -69,7 +69,20 @@ public class ShhhHealthConfigScreen extends Screen {
 		content.addChild(positionButton);
 		addRenderableWidget(positionButton);
 
-		// 4. Golden Apple / Absorption Hearts Toggle
+		// 4. Heart Texture Style Selector (Vanilla / Hardcore / Unicode)
+		Button textureButton = Button.builder(
+			getTextureMessage(),
+			button -> {
+				ShhhHealthConfig config = ShhhHealthConfig.get();
+				config.heartTexture = config.heartTexture.next();
+				ShhhHealthConfig.save();
+				button.setMessage(getTextureMessage());
+			}
+		).width(210).build();
+		content.addChild(textureButton);
+		addRenderableWidget(textureButton);
+
+		// 5. Golden Apple / Absorption Hearts Toggle
 		Button absorptionButton = Button.builder(
 			getAbsorptionMessage(),
 			button -> {
@@ -195,6 +208,12 @@ public class ShhhHealthConfigScreen extends Screen {
 		return Component.translatable("shhh-player-health-indicators.config.position")
 			.append(": ")
 			.append(ShhhHealthConfig.get().position.getDisplayName());
+	}
+
+	private Component getTextureMessage() {
+		return Component.translatable("shhh-player-health-indicators.config.heart_texture")
+			.append(": ")
+			.append(ShhhHealthConfig.get().heartTexture.getDisplayName());
 	}
 
 	private Component getAbsorptionMessage() {

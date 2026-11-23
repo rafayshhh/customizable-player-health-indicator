@@ -39,7 +39,22 @@ In modern Minecraft (1.21.2+ / 26.3), rendering is split into two phases:
 - **Minimal Numeric (`NUMERIC`)**: Ultra-clean tactical badge (`❤ 34.0 / 40.0 HP (+4.0)`).
 - **Lifesteal (`LIFESTEAL`)**: Dual Heart + HP display tailored for Lifesteal SMP communication: `❤ 17/20 Hearts  34/40 HP (+4.0 💛)`.
 
-### 4. In-Game Settings UI (`ShhhHealthConfigScreen`)
+### 4. Authentic 9x9 Pixel-Art Heart Sprites & Font Provider Architecture
+- **Sprite Sheet (`hearts.png`)**: Composed directly from vanilla Minecraft HUD sprites (`container.png`, `full.png`, `half.png`, `absorbing_full.png`, `container_hardcore.png`, etc.).
+- **Private Use Area (PUA) Codepoint Mappings**:
+  - `\uE000`: Full Red Heart (Tier 1)
+  - `\uE001`: Half Red Heart
+  - `\uE002`: Empty Heart Container
+  - `\uE003`: Golden Apple Absorption Full Heart
+  - `\uE004`: Golden Apple Absorption Half Heart
+  - `\uE005`–`\uE008`: Lifesteal Tiers 2–5 Hearts (Radiant Gold, Emerald Lime, Diamond Cyan, Ender Magenta)
+  - `\uE009`–`\uE00B`: Hardcore Hearts & Container
+- **Font Integration (`assets/shhh-player-health-indicators/font/hearts.json` & `assets/minecraft/font/default.json`)**:
+  - Registered via Minecraft's official bitmap font provider with `height: 9, ascent: 7`.
+  - Seamlessly integrates into `submitNameTag`: respects billboard rotation, lighting, sneaking opacity, distance scaling, and automatic text background box padding with zero extra draw calls.
+- **Heart Texture Styles**: Configurable via settings (`Vanilla (Textured)`, `Hardcore (Textured)`, `Unicode (❤)`).
+
+### 5. In-Game Settings UI (`ShhhHealthConfigScreen`)
 - Built using vanilla Minecraft's `HeaderAndFooterLayout` and `LinearLayout` without external GUI dependencies.
 - Toggle buttons with `CommonComponents.optionStatus`.
 - Distance slider (`AbstractSliderButton` from 8m to 64m).

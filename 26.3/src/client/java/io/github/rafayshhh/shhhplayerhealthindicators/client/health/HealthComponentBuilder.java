@@ -1,19 +1,42 @@
 package io.github.rafayshhh.shhhplayerhealthindicators.client.health;
 
 import io.github.rafayshhh.shhhplayerhealthindicators.client.config.HealthPreset;
+import io.github.rafayshhh.shhhplayerhealthindicators.client.config.HeartTextureStyle;
 import io.github.rafayshhh.shhhplayerhealthindicators.client.config.ShhhHealthConfig;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.Identifier;
 
 import java.util.Locale;
 
 /**
  * Formats HealthInfo into rich, styled Component instances based on active preset.
- * Upgraded with RPG Tiered Hearts and Lifesteal SMP high-capacity health display.
+ * Renders authentic vanilla 9x9 textured pixel-art heart sprites, RPG Tiered Hearts,
+ * and high-contrast HUD typography.
  */
 public class HealthComponentBuilder {
+	// Custom Font linking to 9x9 pixel-art heart sprites in textures/font/hearts.png
+	public static final Identifier HEARTS_FONT_ID = Identifier.fromNamespaceAndPath("shhh-player-health-indicators", "hearts");
+	public static final FontDescription.Resource HEARTS_FONT = new FontDescription.Resource(HEARTS_FONT_ID);
+	public static final Style HEART_STYLE = Style.EMPTY.withFont(HEARTS_FONT);
+
+	// Private Use Area (PUA) Codepoint Mappings to 9x9 Heart Sprites
+	public static final String SPRITE_FULL = "\uE000";         // Vanilla Full Red Heart
+	public static final String SPRITE_HALF = "\uE001";         // Vanilla Half Red Heart
+	public static final String SPRITE_CONTAINER = "\uE002";    // Vanilla Empty Heart Container
+	public static final String SPRITE_ABS_FULL = "\uE003";     // Vanilla Golden Apple Absorption Full Heart
+	public static final String SPRITE_ABS_HALF = "\uE004";     // Vanilla Golden Apple Absorption Half Heart
+	public static final String SPRITE_TIER_2 = "\uE005";       // Lifesteal Tier 2 Radiant Gold Heart
+	public static final String SPRITE_TIER_3 = "\uE006";       // Lifesteal Tier 3 Emerald Lime Heart
+	public static final String SPRITE_TIER_4 = "\uE007";       // Lifesteal Tier 4 Diamond Cyan Heart
+	public static final String SPRITE_TIER_5 = "\uE008";       // Lifesteal Tier 5 Ender Magenta Heart
+	public static final String SPRITE_HC_FULL = "\uE009";      // Hardcore Full Heart
+	public static final String SPRITE_HC_HALF = "\uE00A";      // Hardcore Half Heart
+	public static final String SPRITE_HC_CONTAINER = "\uE00B"; // Hardcore Empty Container
+
 	// Status & Health Colors
 	public static final TextColor COLOR_HIGH = TextColor.fromRgb(0x44FF66);        // Vibrant Emerald Green
 	public static final TextColor COLOR_MED = TextColor.fromRgb(0xFFFF44);         // Bright Yellow
@@ -22,10 +45,10 @@ public class HealthComponentBuilder {
 	public static final TextColor COLOR_ABSORPTION = TextColor.fromRgb(0xFFD700);  // Golden Apple Gold
 
 	// Structural Colors
-	public static final TextColor COLOR_HEART_FULL = TextColor.fromRgb(0xFF3838);  // Vibrant Red Heart
-	public static final TextColor COLOR_HEART_HALF = TextColor.fromRgb(0xFF7B7B);  // Coral Half Heart
-	public static final TextColor COLOR_EMPTY = TextColor.fromRgb(0x2E2E2E);       // Dark Container Charcoal
-	public static final TextColor COLOR_DIVIDER = TextColor.fromRgb(0x666666);     // Dark Slate Separator
+	public static final TextColor COLOR_HEART_FULL = TextColor.fromRgb(0xFF3838);  // Vibrant Red
+	public static final TextColor COLOR_HEART_HALF = TextColor.fromRgb(0xFF7B7B);  // Coral
+	public static final TextColor COLOR_EMPTY = TextColor.fromRgb(0x2E2E2E);       // Dark Charcoal Container
+	public static final TextColor COLOR_DIVIDER = TextColor.fromRgb(0x666666);     // Slate Separator
 	public static final TextColor COLOR_MAX_HP = TextColor.fromRgb(0xDDDDDD);      // Crisp Silver Max HP
 	public static final TextColor COLOR_MUTED_TAG = TextColor.fromRgb(0x888888);   // Muted Gray Label
 
@@ -52,8 +75,8 @@ public class HealthComponentBuilder {
 
 	/**
 	 * Preset 1: Classic Hearts
-	 * Standard health (<= 12 hearts): Displays classic full, half, empty, and golden absorption hearts.
-	 * High health (> 12 hearts, Lifesteal): Displays RPG Tiered Hearts with tier indicator (e.g. "x2 ❤❤❤❤❤❤❤❤❤❤ 34/40").
+	 * Standard health (<= 12 hearts): Displays authentic 9x9 pixel-art textured hearts.
+	 * High health (> 12 hearts, Lifesteal): Displays RPG Tiered Hearts with tier textures.
 	 */
 	private static Component buildHearts(HealthInfo info, ShhhHealthConfig config) {
 		MutableComponent root = Component.empty();
@@ -64,24 +87,47 @@ public class HealthComponentBuilder {
 		boolean halfHeart = (health % 2.0f) >= 0.5f;
 		int totalContainers = Math.max(10, (int) Math.ceil(maxHealth / 2.0f));
 
+		boolean useTextured = config.heartTexture != HeartTextureStyle.UNICODE;
+		boolean isHardcore = config.heartTexture == HeartTextureStyle.HARDCORE;
+
+		String fullGlyph = isHardcore ? SPRITE_HC_FULL : SPRITE_FULL;
+		String halfGlyph = isHardcore ? SPRITE_HC_HALF : SPRITE_HALF;
+		String containerGlyph = isHardcore ? SPRITE_HC_CONTAINER : SPRITE_CONTAINER;
+
 		// Standard range: <= 12 containers (<= 24 HP)
 		if (totalContainers <= 12) {
 			for (int i = 0; i < fullHearts && i < totalContainers; i++) {
-				root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(COLOR_HEART_FULL)));
+				if (useTextured) {
+					root.append(Component.literal(fullGlyph).withStyle(HEART_STYLE));
+				} else {
+					root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(COLOR_HEART_FULL)));
+				}
 			}
 			int rendered = fullHearts;
 			if (halfHeart && rendered < totalContainers) {
-				root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(COLOR_HEART_HALF)));
+				if (useTextured) {
+					root.append(Component.literal(halfGlyph).withStyle(HEART_STYLE));
+				} else {
+					root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(COLOR_HEART_HALF)));
+				}
 				rendered++;
 			}
 			for (int i = rendered; i < totalContainers; i++) {
-				root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(COLOR_EMPTY)));
+				if (useTextured) {
+					root.append(Component.literal(containerGlyph).withStyle(HEART_STYLE));
+				} else {
+					root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(COLOR_EMPTY)));
+				}
 			}
 			if (config.showAbsorption && info.hasAbsorption()) {
 				int goldHearts = (int) Math.ceil(info.absorption() / 2.0f);
 				root.append(Component.literal(" "));
 				for (int i = 0; i < goldHearts; i++) {
-					root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(COLOR_ABSORPTION)));
+					if (useTextured) {
+						root.append(Component.literal(SPRITE_ABS_FULL).withStyle(HEART_STYLE));
+					} else {
+						root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(COLOR_ABSORPTION)));
+					}
 				}
 			}
 			return root;
@@ -96,22 +142,37 @@ public class HealthComponentBuilder {
 		root.append(Component.literal("x" + currentTier + " ")
 			.withStyle(Style.EMPTY.withColor(currentTierColor).withBold(true)));
 
-		// 10 hearts representing the active tier
+		// Active tier health extraction
 		float healthInTier = health - ((currentTier - 1) * 20.0f);
 		int fullHeartsInTier = (int) (healthInTier / 2.0f);
 		boolean halfHeartInTier = (healthInTier % 2.0f) >= 0.5f;
 
+		String tierGlyph = getTierSprite(currentTier, isHardcore);
+		String prevTierGlyph = currentTier > 1 ? getTierSprite(currentTier - 1, isHardcore) : containerGlyph;
+
 		int renderedInTier = 0;
 		for (int i = 0; i < fullHeartsInTier && renderedInTier < 10; i++) {
-			root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(currentTierColor)));
+			if (useTextured) {
+				root.append(Component.literal(tierGlyph).withStyle(HEART_STYLE));
+			} else {
+				root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(currentTierColor)));
+			}
 			renderedInTier++;
 		}
 		if (halfHeartInTier && renderedInTier < 10) {
-			root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(COLOR_HEART_HALF)));
+			if (useTextured) {
+				root.append(Component.literal(halfGlyph).withStyle(HEART_STYLE));
+			} else {
+				root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(COLOR_HEART_HALF)));
+			}
 			renderedInTier++;
 		}
 		for (int i = renderedInTier; i < 10; i++) {
-			root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(prevTierColor)));
+			if (useTextured) {
+				root.append(Component.literal(prevTierGlyph).withStyle(HEART_STYLE));
+			} else {
+				root.append(Component.literal("❤").withStyle(Style.EMPTY.withColor(prevTierColor)));
+			}
 		}
 
 		// Compact numeric counter: " 34/40"
@@ -121,8 +182,8 @@ public class HealthComponentBuilder {
 
 		// Absorption Tag
 		if (config.showAbsorption && info.hasAbsorption()) {
-			root.append(Component.literal(" +" + formatNumber(info.absorption()) + " 💛")
-				.withStyle(Style.EMPTY.withColor(COLOR_ABSORPTION)));
+			root.append(Component.literal(" +" + formatNumber(info.absorption()) + " "));
+			root.append(getAbsorptionIcon(config));
 		}
 
 		return root;
@@ -130,21 +191,22 @@ public class HealthComponentBuilder {
 
 	/**
 	 * Preset 2: Compact
-	 * Example: "❤ 34/40 HP (+4.0 💛)"
+	 * Example: "[Heart Sprite] 34/40 HP (+4.0 [Gold Heart Sprite])"
 	 */
 	private static Component buildCompact(HealthInfo info, ShhhHealthConfig config) {
 		MutableComponent root = Component.empty();
 		TextColor hpColor = getHealthColor(info.percentage(), config.colorGrading);
 
-		root.append(Component.literal("❤ ").withStyle(Style.EMPTY.withColor(COLOR_HEART_FULL)));
+		root.append(getHeartIcon(config, COLOR_HEART_FULL)).append(Component.literal(" "));
 		root.append(Component.literal(formatNumber(info.health())).withStyle(Style.EMPTY.withColor(hpColor).withBold(true)));
 		root.append(Component.literal("/").withStyle(Style.EMPTY.withColor(COLOR_DIVIDER)));
 		root.append(Component.literal(formatNumber(info.maxHealth())).withStyle(Style.EMPTY.withColor(COLOR_MAX_HP)));
 		root.append(Component.literal(" HP").withStyle(Style.EMPTY.withColor(COLOR_MUTED_TAG)));
 
 		if (config.showAbsorption && info.hasAbsorption()) {
-			root.append(Component.literal(" (+" + formatNumber(info.absorption()) + " 💛)")
-				.withStyle(Style.EMPTY.withColor(COLOR_ABSORPTION)));
+			root.append(Component.literal(" (+" + formatNumber(info.absorption()) + " "));
+			root.append(getAbsorptionIcon(config));
+			root.append(Component.literal(")"));
 		}
 
 		return root;
@@ -152,13 +214,13 @@ public class HealthComponentBuilder {
 
 	/**
 	 * Preset 3: Health Bar
-	 * Solid segmented bar without blurry dithering.
-	 * Example: "[██████████] 34/40 (+4.0 💛)"
+	 * Example: "[Heart Sprite] [██████████] 34/40 (+4.0 [Gold Heart Sprite])"
 	 */
 	private static Component buildBar(HealthInfo info, ShhhHealthConfig config) {
 		MutableComponent root = Component.empty();
 		TextColor hpColor = getHealthColor(info.percentage(), config.colorGrading);
 
+		root.append(getHeartIcon(config, hpColor)).append(Component.literal(" "));
 		root.append(Component.literal("[").withStyle(Style.EMPTY.withColor(COLOR_DIVIDER)));
 
 		int totalSegments = 10;
@@ -185,8 +247,9 @@ public class HealthComponentBuilder {
 		root.append(Component.literal(formatNumber(info.maxHealth())).withStyle(Style.EMPTY.withColor(COLOR_MAX_HP)));
 
 		if (config.showAbsorption && info.hasAbsorption()) {
-			root.append(Component.literal(" (+" + formatNumber(info.absorption()) + ")")
-				.withStyle(Style.EMPTY.withColor(COLOR_ABSORPTION)));
+			root.append(Component.literal(" (+" + formatNumber(info.absorption()) + " "));
+			root.append(getAbsorptionIcon(config));
+			root.append(Component.literal(")"));
 		}
 
 		return root;
@@ -194,20 +257,21 @@ public class HealthComponentBuilder {
 
 	/**
 	 * Preset 4: Minimal Numeric
-	 * Example: "❤ 34.0 / 40.0 HP (+4.0)"
+	 * Example: "[Heart Sprite] 34.0 / 40.0 HP (+4.0 [Gold Heart Sprite])"
 	 */
 	private static Component buildNumeric(HealthInfo info, ShhhHealthConfig config) {
 		MutableComponent root = Component.empty();
 		TextColor hpColor = getHealthColor(info.percentage(), config.colorGrading);
 
-		root.append(Component.literal("❤ ").withStyle(Style.EMPTY.withColor(COLOR_HEART_FULL)));
+		root.append(getHeartIcon(config, COLOR_HEART_FULL)).append(Component.literal(" "));
 		root.append(Component.literal(formatNumber(info.health())).withStyle(Style.EMPTY.withColor(hpColor).withBold(true)));
 		root.append(Component.literal(" / ").withStyle(Style.EMPTY.withColor(COLOR_DIVIDER)));
 		root.append(Component.literal(formatNumber(info.maxHealth()) + " HP").withStyle(Style.EMPTY.withColor(COLOR_MAX_HP)));
 
 		if (config.showAbsorption && info.hasAbsorption()) {
-			root.append(Component.literal(" (+" + formatNumber(info.absorption()) + ")")
-				.withStyle(Style.EMPTY.withColor(COLOR_ABSORPTION)));
+			root.append(Component.literal(" (+" + formatNumber(info.absorption()) + " "));
+			root.append(getAbsorptionIcon(config));
+			root.append(Component.literal(")"));
 		}
 
 		return root;
@@ -215,8 +279,7 @@ public class HealthComponentBuilder {
 
 	/**
 	 * Preset 5: Lifesteal
-	 * Dedicated dual heart + HP readout tailored for Lifesteal SMP servers.
-	 * Example: "❤ 17/20 Hearts  34/40 HP (+4.0 💛)"
+	 * Example: "[Heart Sprite] 17/20 Hearts  34/40 HP (+4.0 [Gold Heart Sprite])"
 	 */
 	private static Component buildLifesteal(HealthInfo info, ShhhHealthConfig config) {
 		MutableComponent root = Component.empty();
@@ -225,7 +288,7 @@ public class HealthComponentBuilder {
 		float hearts = info.health() / 2.0f;
 		float maxHearts = info.maxHealth() / 2.0f;
 
-		root.append(Component.literal("❤ ").withStyle(Style.EMPTY.withColor(COLOR_HEART_FULL)));
+		root.append(getHeartIcon(config, COLOR_HEART_FULL)).append(Component.literal(" "));
 		root.append(Component.literal(formatNumber(hearts)).withStyle(Style.EMPTY.withColor(hpColor).withBold(true)));
 		root.append(Component.literal("/").withStyle(Style.EMPTY.withColor(COLOR_DIVIDER)));
 		root.append(Component.literal(formatNumber(maxHearts)).withStyle(Style.EMPTY.withColor(COLOR_MAX_HP)));
@@ -236,11 +299,37 @@ public class HealthComponentBuilder {
 		root.append(Component.literal(formatNumber(info.maxHealth()) + " HP").withStyle(Style.EMPTY.withColor(COLOR_MAX_HP)));
 
 		if (config.showAbsorption && info.hasAbsorption()) {
-			root.append(Component.literal(" (+" + formatNumber(info.absorption()) + " 💛)")
-				.withStyle(Style.EMPTY.withColor(COLOR_ABSORPTION)));
+			root.append(Component.literal(" (+" + formatNumber(info.absorption()) + " "));
+			root.append(getAbsorptionIcon(config));
+			root.append(Component.literal(")"));
 		}
 
 		return root;
+	}
+
+	public static Component getHeartIcon(ShhhHealthConfig config, TextColor unicodeColor) {
+		if (config.heartTexture == HeartTextureStyle.UNICODE) {
+			return Component.literal("❤").withStyle(Style.EMPTY.withColor(unicodeColor));
+		}
+		String glyph = config.heartTexture == HeartTextureStyle.HARDCORE ? SPRITE_HC_FULL : SPRITE_FULL;
+		return Component.literal(glyph).withStyle(HEART_STYLE);
+	}
+
+	public static Component getAbsorptionIcon(ShhhHealthConfig config) {
+		if (config.heartTexture == HeartTextureStyle.UNICODE) {
+			return Component.literal("💛").withStyle(Style.EMPTY.withColor(COLOR_ABSORPTION));
+		}
+		return Component.literal(SPRITE_ABS_FULL).withStyle(HEART_STYLE);
+	}
+
+	public static String getTierSprite(int tier, boolean isHardcore) {
+		return switch (tier) {
+			case 1 -> isHardcore ? SPRITE_HC_FULL : SPRITE_FULL;
+			case 2 -> SPRITE_TIER_2;
+			case 3 -> SPRITE_TIER_3;
+			case 4 -> SPRITE_TIER_4;
+			default -> SPRITE_TIER_5;
+		};
 	}
 
 	public static TextColor getTierColor(int tier) {

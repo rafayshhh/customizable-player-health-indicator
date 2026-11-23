@@ -19,8 +19,8 @@ bin/
 # Minecraft runtime run and config directories
 run/
 */run/
-config/
-*/config/
+run/config/
+*/run/config/
 
 # Logs and system files
 logs/

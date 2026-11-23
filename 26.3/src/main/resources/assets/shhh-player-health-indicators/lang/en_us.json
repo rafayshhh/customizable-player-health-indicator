@@ -10,12 +10,17 @@
 	"shhh-player-health-indicators.config.enabled": "Health Indicators",
 	"shhh-player-health-indicators.config.preset": "Preset",
 	"shhh-player-health-indicators.config.position": "Position",
+	"shhh-player-health-indicators.config.heart_texture": "Heart Texture",
 	"shhh-player-health-indicators.config.show_absorption": "Golden Apple Absorption",
 	"shhh-player-health-indicators.config.show_self": "Show Self (Third Person)",
 	"shhh-player-health-indicators.config.hide_sneaking": "Hide When Sneaking",
 	"shhh-player-health-indicators.config.distance": "Max Distance: %dm",
 	"shhh-player-health-indicators.config.color_grading": "Dynamic Color Grading",
 	"shhh-player-health-indicators.config.scoreboard_fallback": "Public Server Fallback",
+
+	"shhh-player-health-indicators.heart_texture.vanilla": "Vanilla (Textured)",
+	"shhh-player-health-indicators.heart_texture.hardcore": "Hardcore (Textured)",
+	"shhh-player-health-indicators.heart_texture.unicode": "Unicode (❤)",
 
 	"shhh-player-health-indicators.preset.hearts": "Classic Hearts",
 	"shhh-player-health-indicators.preset.compact": "Compact (❤ 34/40)",

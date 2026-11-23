@@ -31,7 +31,8 @@ bin/
 # fabric
 
 run/
-config/
+/config/
+run/config/
 logs/
 *.log
 *.log.gz
