@@ -14,7 +14,7 @@
 | **Project Name** | Shhh Player Health Indicators | The public display name. |
 | **Project Slug / ID** | `shhh-player-health-indicators` | URL: `https://modrinth.com/mod/shhh-player-health-indicators` |
 | **Project Type** | Mod | Standard client mod. |
-| **Short Summary** | Customizable overhead player health indicators with Golden Apple absorption & public server support. | Under 100 characters. |
+| **Short Summary** | Overhead player health indicators with authentic heart textures, Lifesteal SMP & absorption support. | Under 100 characters. |
 | **Categories** | Utility, PvP | Primary categories. |
 | **Client / Server Side** | Client: Required, Server: Unsupported | Pure client-side mod. |
 | **License** | MIT | Standard open source license. |

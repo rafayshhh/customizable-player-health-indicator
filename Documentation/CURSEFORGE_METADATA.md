@@ -9,7 +9,7 @@
 ---
 
 ## Short Summary
-Customizable overhead player health indicators with Golden Apple absorption & public server support.
+Overhead player health indicators with authentic heart textures, Lifesteal SMP & absorption support.
 
 ---
 

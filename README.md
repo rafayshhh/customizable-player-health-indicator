@@ -4,7 +4,7 @@
 
 # Shhh Player Health Indicators
 
-**A modern, customizable client-side Fabric mod that displays overhead player health indicators with Golden Apple absorption support, multiple visual presets, and public server compatibility.**
+**A modern, client-side Fabric mod for Minecraft 26.3 featuring authentic pixel-art heart textures, full Lifesteal SMP support, Golden Apple absorption, 5 visual presets, and an in-game settings menu.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat-square&logo=github)](https://github.com/rafayshhh/shhh-player-health-indicators)
@@ -13,7 +13,7 @@
 
 <br/>
 
-*Track opponent and teammate health cleanly with vanilla-style hearts, absorption shields, and zero HUD clutter.*
+*Track opponent and teammate health cleanly with authentic vanilla heart textures, absorption shields, Lifesteal tiered hearts, and zero HUD clutter.*
 
 </div>
 
@@ -29,18 +29,26 @@
 
 ## ✨ Features
 
-- **Multiple Visual Presets**:
-  - **Classic Hearts** *(Default)*: Full red hearts (`❤`), dark gray empty heart containers, and golden absorption hearts matching standard vanilla HUD styling.
-  - **Compact**: Clean heart icon with numeric health ratio (e.g. `❤ 20/20`) and absorption tag (`+4.0 💛`).
-  - **Health Bar**: Sleek HUD-style segmented health bar (`[████████░░] 16.0`).
-  - **Minimal Numeric**: Ultra-clean text (`20.0 HP`) with dynamic color grading.
+- **Authentic 9x9 Pixel-Art Heart Sprites**:
+  - Replaces flat unicode text glyphs with true 9x9 pixel-art Minecraft heart sprites generated directly from official vanilla assets.
+  - Features iconic black borders, specular highlights, and shaded depth.
+  - Fully integrated into Minecraft's font pipeline: 100% billboarded, shader/Iris/Sodium compatible, and automatically adapts nameplate background padding.
+- **Full Lifesteal SMP Server Compatibility**:
+  - **Unclamped Health Engine**: Accurately tracks high-capacity health pools (30, 40, 60, 100+ HP / 15–50+ hearts).
+  - **Adaptive Max-Health Memory Cache**: Remembers players' true max health throughout combat so damaged players maintain accurate health bars and percentages (e.g. `24/40` = 60%) instead of shrinking to `24/24` (100%).
+  - **Multi-Slot Scoreboard Fallback**: Automatically discovers health across `DisplaySlot.BELOW_NAME`, `DisplaySlot.LIST` (player tab list), and custom server objectives (`health`, `hp`, `hearts`, `lifesteal`).
+- **5 High-Contrast Visual Presets**:
+  - **Classic Hearts** *(Default)*: Full red hearts, coral half hearts, empty containers, and golden absorption hearts. On Lifesteal servers with > 12 containers, seamlessly switches to **RPG Tiered Hearts** (`x2 ❤❤❤❤❤❤❤❤❤❤ 34/40`) with 5 radiant tier colors (Red, Gold, Lime, Cyan, Magenta).
+  - **Compact**: High-contrast modern PvP HUD with bold dynamic status color on current HP, dark slate `/` divider, silver max HP, and brilliant gold absorption (`❤ 34/40 HP (+4.0 💛)`).
+  - **Health Bar**: Seamless, solid 10-segment bar with deep charcoal background blocks and gold absorption extensions (`[██████████] 34/40 (+4.0 💛)`).
+  - **Minimal Numeric**: Clean tactical tournament badge (`❤ 34.0 / 40.0 HP (+4.0)`).
+  - **Lifesteal**: Dual Heart + HP display tailored specifically for Lifesteal SMP communication (`❤ 17/20 Hearts  34/40 HP (+4.0 💛)`).
 - **Golden Apple & Enchanted Golden Apple Support**:
   - Accurately tracks absorption status effect health via `LivingEntity.getAbsorptionAmount()`.
   - Displays 2 golden hearts for a standard Golden Apple (+4.0 HP).
   - Displays 8 golden hearts for an Enchanted Golden Apple (+16.0 HP).
-- **Public & Private Server Compatibility**:
-  - Works on singleplayer worlds, LAN, private SMPs, and public competitive servers (Bedwars, Duels, UHC).
-  - Built-in automatic fallback to scoreboard objectives (`DisplaySlot.BELOW_NAME` / `DisplaySlot.LIST`) for servers that mask or delay raw entity metadata.
+- **Heart Texture Styles**:
+  - Choose between `Vanilla (Textured)`, `Hardcore (Textured)`, and `Unicode (❤)` in settings.
 - **Flexible Positioning**:
   - **Above Name Tag** *(Default)*: Cleanly stacked above the player's nametag.
   - **Below Name Tag**: Positioned between the player's head and their nametag.
@@ -63,6 +71,9 @@ Keybindings can be rebound in **Options → Controls → Key Binds → Shhh Play
 | **Toggle Health Indicators** | <kbd>F12</kbd> | Shhh Player Health Indicators | Quickly turns health indicators ON or OFF |
 | **Open Settings Screen** | <kbd>0</kbd> | Shhh Player Health Indicators | Opens the in-game configuration menu |
 
+> [!NOTE]
+> Keybindings include built-in screen guards (`client.gui.screen() == null`), so pressing `0` while typing in chat, search bars, creative inventory, signs, or containers will never accidentally open the settings screen.
+
 ---
 
 ## ⚙️ In-Game Configuration
@@ -70,14 +81,15 @@ Keybindings can be rebound in **Options → Controls → Key Binds → Shhh Play
 Access the configuration menu by pressing **`0`** in-game or via **Mod Menu**:
 
 - **Health Indicators**: Master ON / OFF toggle.
-- **Preset**: Cycle between `Classic Hearts`, `Compact`, `Health Bar`, and `Minimal Numeric`.
+- **Preset**: Cycle between `Classic Hearts`, `Compact`, `Health Bar`, `Minimal Numeric`, and `Lifesteal`.
 - **Position**: Toggle between `Above Name Tag` and `Below Name Tag`.
+- **Heart Texture**: Toggle between `Vanilla (Textured)`, `Hardcore (Textured)`, and `Unicode (❤)`.
 - **Golden Apple Absorption**: Toggle absorption / golden hearts visibility.
 - **Hide When Sneaking**: Hide indicators for sneaking players to preserve stealth.
 - **Max Distance**: Slider from 8m to 64m (default: 32m).
 - **Show Self (Third Person)**: View your own indicator in F5 camera mode.
-- **Dynamic Color Grading**: Color shifts from Green (`>60%`) to Yellow (`>35%`), Orange (`>15%`), and Red (`<15%`).
-- **Public Server Fallback**: Enables automatic scoreboard objective reading when playing on competitive servers.
+- **Dynamic Color Grading**: Color shifts dynamically based on remaining health percentage.
+- **Public Server Fallback**: Enables automatic scoreboard objective reading when playing on competitive/Lifesteal servers.
 
 Settings are saved to `.minecraft/config/shhh-player-health-indicators.json` with automatic corruption recovery.
 
@@ -89,6 +101,8 @@ Settings are saved to `.minecraft/config/shhh-player-health-indicators.json` wit
 Shhh Player Health Indicators/
 ├── 26.3/                     # Minecraft 26.3 Fabric mod project (Java 25)
 │   ├── src/                  # Client source code, mixins, and resources
+│   │   ├── client/           # Client-side renderers, GUI screens, and health tracker
+│   │   └── main/             # Mod descriptors, font definitions, and sprite sheet
 │   └── build.gradle          # Fabric Loom build script
 ├── Assets/                   # Logos, icons, and graphic assets
 ├── Documentation/            # Modrinth & CurseForge metadata, architecture, changelogs
