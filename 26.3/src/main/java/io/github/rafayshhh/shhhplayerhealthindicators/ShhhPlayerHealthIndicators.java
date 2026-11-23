@@ -1,0 +1,15 @@
+package io.github.rafayshhh.shhhplayerhealthindicators;
+
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class ShhhPlayerHealthIndicators {
+	public static final String MOD_ID = "shhh-player-health-indicators";
+	public static final String MOD_NAME = "Shhh Player Health Indicators";
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	}
+}

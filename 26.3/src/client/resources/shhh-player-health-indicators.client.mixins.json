@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "io.github.rafayshhh.shhhplayerhealthindicators.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AvatarRenderStateMixin",
+		"AvatarRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
