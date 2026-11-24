@@ -3,14 +3,14 @@
 	"id": "shhh-player-health-indicators",
 	"version": "${version}",
 	"name": "Shhh Player Health Indicators",
-	"description": "An upgraded player health indicator mod for Minecraft.",
+	"description": "A modern, highly customizable client-side player health indicator mod for Minecraft with authentic textures, lifesteal support, client commands, and multiple presets.",
 	"authors": [
 		"RafayShhh"
 	],
 	"contact": {
-		"homepage": "https://github.com/RafayShhh/shhh-player-health-indicators",
-		"sources": "https://github.com/RafayShhh/shhh-player-health-indicators",
-		"issues": "https://github.com/RafayShhh/shhh-player-health-indicators/issues"
+		"homepage": "https://github.com/rafayshhh/shhh-player-health-indicators",
+		"sources": "https://github.com/rafayshhh/shhh-player-health-indicators",
+		"issues": "https://github.com/rafayshhh/shhh-player-health-indicators/issues"
 	},
 	"license": "MIT",
 	"icon": "assets/shhh-player-health-indicators/icon.png",

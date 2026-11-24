@@ -35,16 +35,20 @@
 
 ## ✨ Features
 
-- **Multiple Visual Presets**:
-  - **Classic Hearts** *(Default)*: Vanilla-style red hearts, dark gray empty containers, and golden absorption hearts.
-  - **Compact**: Clean heart icon with numeric health ratio (e.g. `❤ 20/20`) and absorption tag (`+4.0 💛`).
-  - **Health Bar**: Sleek HUD-style segmented health bar (`[████████░░] 16.0`).
-  - **Minimal Numeric**: Ultra-clean text (`20.0 HP`) with dynamic color grading.
+- **Authentic 9x9 Pixel-Art Heart Sprites**: Uses genuine vanilla HUD heart textures with black borders and specular highlights, seamlessly integrated into the font rendering pipeline.
+- **5 High-Contrast Visual Presets**:
+  - **Classic Hearts** *(Default)*: Full red hearts, half hearts, empty containers, and golden absorption. Dynamically scales to **RPG Tiered Hearts** for high-health Lifesteal players (> 12 containers).
+  - **Compact**: Clean heart icon with numeric health ratio (e.g. `❤ 34/40 HP`) and absorption tag (`+4.0 💛`).
+  - **Health Bar**: Sleek HUD-style solid segmented health bar (`[██████████] 34/40 (+4.0 💛)`).
+  - **Minimal Numeric**: Tactical tournament badge (`❤ 34.0 / 40.0 HP (+4.0)`).
+  - **Lifesteal**: Dual Heart + HP display tailored for Lifesteal SMP (`❤ 17/20 Hearts  34/40 HP (+4.0 💛)`).
+- **Full Lifesteal SMP Support**: Unclamped health calculations and adaptive max-health memory cache to retain accurate health percentages during PvP.
 - **Golden Apple & Enchanted Golden Apple Support**: Accurately tracks absorption (+4.0 absorption for standard Golden Apple; +16.0 absorption for Enchanted Golden Apple).
-- **Public & Private Server Compatibility**: Works on local worlds, LAN, private servers, and public competitive servers (with automatic scoreboard objective fallbacks for servers that mask entity health data).
+- **Public & Private Server Compatibility**: Automatic throttled scoreboard objective fallback (`DisplaySlot.BELOW_NAME`, `DisplaySlot.LIST`, custom objectives).
 - **Positioning**: Configurable **Above Name Tag** *(Default)* or **Below Name Tag**.
-- **In-Game Settings Menu**: Built natively using vanilla layout components. Compatible with ModMenu.
-- **Streamlined Keybindings**:
+- **In-Game Settings Menu**: Responsive 2-column layout preventing vertical screen overflow on any GUI scale. Fully compatible with ModMenu.
+- **Keybindings & Client Commands**:
   - `F12`: Toggle Health Indicators ON/OFF.
   - `0`: Open Settings Screen.
+  - Commands: `/phi`, `/phi toggle`, `/phi preset <type>`, `/phi help`.
 ```

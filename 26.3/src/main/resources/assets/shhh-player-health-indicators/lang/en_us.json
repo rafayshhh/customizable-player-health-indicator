@@ -32,5 +32,11 @@
 	"shhh-player-health-indicators.position.below": "Below Name Tag",
 
 	"shhh-player-health-indicators.feedback.enabled": "Health Indicators: ON (%s)",
-	"shhh-player-health-indicators.feedback.disabled": "Health Indicators: OFF"
+	"shhh-player-health-indicators.feedback.disabled": "Health Indicators: OFF",
+	"shhh-player-health-indicators.feedback.preset_changed": "Health preset changed to: %s",
+	"shhh-player-health-indicators.command.invalid_preset": "Unknown health preset: '%s'. Available: hearts, compact, bar, numeric, lifesteal",
+	"shhh-player-health-indicators.command.help_header": "--- Shhh Player Health Indicators Commands ---",
+	"shhh-player-health-indicators.command.help_open_gui": "Open settings screen",
+	"shhh-player-health-indicators.command.help_toggle": "Quick toggle ON / OFF",
+	"shhh-player-health-indicators.command.help_preset": "Directly switch display preset"
 }

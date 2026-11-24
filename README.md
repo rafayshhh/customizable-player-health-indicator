@@ -62,8 +62,9 @@
 
 ---
 
-## ⌨️ Default Controls
+## ⌨️ Controls & Client Commands
 
+### Keybindings
 Keybindings can be rebound in **Options → Controls → Key Binds → Shhh Player Health Indicators**:
 
 | Action | Default Key | Category | What it does |
@@ -74,24 +75,32 @@ Keybindings can be rebound in **Options → Controls → Key Binds → Shhh Play
 > [!NOTE]
 > Keybindings include built-in screen guards (`client.gui.screen() == null`), so pressing `0` while typing in chat, search bars, creative inventory, signs, or containers will never accidentally open the settings screen.
 
+### Client Commands
+Commands run 100% locally on your client (no server plugins or OP permissions required). Supported aliases: `/healthindicators`, `/phi`, `/shhhhealth`:
+
+| Command | Description |
+| :--- | :--- |
+| `/phi` or `/healthindicators` | Opens the settings screen directly from chat |
+| `/phi toggle` | Fast toggle health indicators ON or OFF |
+| `/phi config` | Opens the configuration menu |
+| `/phi preset <hearts\|compact\|bar\|numeric\|lifesteal>` | Instantly switch indicator preset |
+| `/phi help` | Displays in-game command help |
+
 ---
 
 ## ⚙️ In-Game Configuration
 
-Access the configuration menu by pressing **`0`** in-game or via **Mod Menu**:
+Access the configuration menu by pressing **`0`**, typing **`/phi`**, or via **Mod Menu**. The menu features a balanced, responsive **2-column layout** that fits comfortably on all screen resolutions and GUI scales without vertical clipping:
 
-- **Health Indicators**: Master ON / OFF toggle.
-- **Preset**: Cycle between `Classic Hearts`, `Compact`, `Health Bar`, `Minimal Numeric`, and `Lifesteal`.
-- **Position**: Toggle between `Above Name Tag` and `Below Name Tag`.
-- **Heart Texture**: Toggle between `Vanilla (Textured)`, `Hardcore (Textured)`, and `Unicode (❤)`.
-- **Golden Apple Absorption**: Toggle absorption / golden hearts visibility.
-- **Hide When Sneaking**: Hide indicators for sneaking players to preserve stealth.
-- **Max Distance**: Slider from 8m to 64m (default: 32m).
-- **Show Self (Third Person)**: View your own indicator in F5 camera mode.
-- **Dynamic Color Grading**: Color shifts dynamically based on remaining health percentage.
-- **Public Server Fallback**: Enables automatic scoreboard objective reading when playing on competitive/Lifesteal servers.
+| Left Column | Right Column |
+| :--- | :--- |
+| **Health Indicators**: Master ON / OFF toggle | **Max Distance**: Slider from 8m to 64m (default: 32m) |
+| **Preset**: Cycle 5 presets (Hearts, Compact, Bar, Numeric, Lifesteal) | **Hide When Sneaking**: Hide indicators when sneaking to preserve stealth |
+| **Position**: Toggle `Above Name Tag` vs `Below Name Tag` | **Show Self (F5)**: View your own indicator in third-person mode |
+| **Heart Texture**: Cycle `Vanilla (Textured)`, `Hardcore`, `Unicode` | **Dynamic Color Grading**: Smooth status coloring by remaining health |
+| **Absorption Hearts**: Toggle Golden Apple absorption visibility | **Scoreboard Fallback**: Throttled objective resolution for public servers |
 
-Settings are saved to `.minecraft/config/shhh-player-health-indicators.json` with automatic corruption recovery.
+Settings are automatically persisted to `.minecraft/config/shhh-player-health-indicators.json` with self-healing corruption recovery.
 
 ---
 

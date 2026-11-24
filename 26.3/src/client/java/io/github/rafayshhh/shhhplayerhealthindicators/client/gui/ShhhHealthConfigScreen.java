@@ -13,9 +13,12 @@ import net.minecraft.network.chat.Component;
 
 /**
  * In-game configuration screen for Shhh Player Health Indicators.
- * Accessible via Mod Menu or custom keybinds.
+ * Balanced 2-column responsive layout preventing screen overflow on all GUI scales.
  */
 public class ShhhHealthConfigScreen extends Screen {
+	private static final int BUTTON_WIDTH = 150;
+	private static final int BUTTON_HEIGHT = 20;
+
 	private final Screen parent;
 	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
@@ -28,7 +31,11 @@ public class ShhhHealthConfigScreen extends Screen {
 	protected void init() {
 		this.layout.addTitleHeader(this.title, this.font);
 
-		LinearLayout content = LinearLayout.vertical().spacing(4);
+		LinearLayout content = LinearLayout.horizontal().spacing(8);
+		LinearLayout leftCol = LinearLayout.vertical().spacing(4);
+		LinearLayout rightCol = LinearLayout.vertical().spacing(4);
+
+		// --- Left Column (5 Options) ---
 
 		// 1. Master Enable Toggle
 		Button enableButton = Button.builder(
@@ -39,8 +46,8 @@ public class ShhhHealthConfigScreen extends Screen {
 				ShhhHealthConfig.save();
 				button.setMessage(getEnableMessage());
 			}
-		).width(210).build();
-		content.addChild(enableButton);
+		).width(BUTTON_WIDTH).build();
+		leftCol.addChild(enableButton);
 		addRenderableWidget(enableButton);
 
 		// 2. Preset Selector
@@ -52,8 +59,8 @@ public class ShhhHealthConfigScreen extends Screen {
 				ShhhHealthConfig.save();
 				button.setMessage(getPresetMessage());
 			}
-		).width(210).build();
-		content.addChild(presetButton);
+		).width(BUTTON_WIDTH).build();
+		leftCol.addChild(presetButton);
 		addRenderableWidget(presetButton);
 
 		// 3. Position Selector (Above / Below Name Tag)
@@ -65,8 +72,8 @@ public class ShhhHealthConfigScreen extends Screen {
 				ShhhHealthConfig.save();
 				button.setMessage(getPositionMessage());
 			}
-		).width(210).build();
-		content.addChild(positionButton);
+		).width(BUTTON_WIDTH).build();
+		leftCol.addChild(positionButton);
 		addRenderableWidget(positionButton);
 
 		// 4. Heart Texture Style Selector (Vanilla / Hardcore / Unicode)
@@ -78,8 +85,8 @@ public class ShhhHealthConfigScreen extends Screen {
 				ShhhHealthConfig.save();
 				button.setMessage(getTextureMessage());
 			}
-		).width(210).build();
-		content.addChild(textureButton);
+		).width(BUTTON_WIDTH).build();
+		leftCol.addChild(textureButton);
 		addRenderableWidget(textureButton);
 
 		// 5. Golden Apple / Absorption Hearts Toggle
@@ -91,26 +98,15 @@ public class ShhhHealthConfigScreen extends Screen {
 				ShhhHealthConfig.save();
 				button.setMessage(getAbsorptionMessage());
 			}
-		).width(210).build();
-		content.addChild(absorptionButton);
+		).width(BUTTON_WIDTH).build();
+		leftCol.addChild(absorptionButton);
 		addRenderableWidget(absorptionButton);
 
-		// 5. Hide While Sneaking
-		Button sneakingButton = Button.builder(
-			getSneakingMessage(),
-			button -> {
-				ShhhHealthConfig config = ShhhHealthConfig.get();
-				config.hideWhenSneaking = !config.hideWhenSneaking;
-				ShhhHealthConfig.save();
-				button.setMessage(getSneakingMessage());
-			}
-		).width(210).build();
-		content.addChild(sneakingButton);
-		addRenderableWidget(sneakingButton);
+		// --- Right Column (5 Options) ---
 
 		// 6. Max Distance Slider (8 blocks to 64 blocks)
 		double initialDist = (ShhhHealthConfig.get().maxDistance - 8.0) / (64.0 - 8.0);
-		AbstractSliderButton distanceSlider = new AbstractSliderButton(0, 0, 210, 20, CommonComponents.EMPTY, initialDist) {
+		AbstractSliderButton distanceSlider = new AbstractSliderButton(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, CommonComponents.EMPTY, initialDist) {
 			@Override
 			protected void updateMessage() {
 				int dist = Math.round(ShhhHealthConfig.get().maxDistance);
@@ -126,10 +122,23 @@ public class ShhhHealthConfigScreen extends Screen {
 			}
 		};
 		distanceSlider.setMessage(Component.translatable("shhh-player-health-indicators.config.distance", Math.round(ShhhHealthConfig.get().maxDistance)));
-		content.addChild(distanceSlider);
+		rightCol.addChild(distanceSlider);
 		addRenderableWidget(distanceSlider);
 
-		// 7. Show Self in Third Person (F5)
+		// 7. Hide While Sneaking
+		Button sneakingButton = Button.builder(
+			getSneakingMessage(),
+			button -> {
+				ShhhHealthConfig config = ShhhHealthConfig.get();
+				config.hideWhenSneaking = !config.hideWhenSneaking;
+				ShhhHealthConfig.save();
+				button.setMessage(getSneakingMessage());
+			}
+		).width(BUTTON_WIDTH).build();
+		rightCol.addChild(sneakingButton);
+		addRenderableWidget(sneakingButton);
+
+		// 8. Show Self in Third Person (F5)
 		Button showSelfButton = Button.builder(
 			getShowSelfMessage(),
 			button -> {
@@ -138,11 +147,11 @@ public class ShhhHealthConfigScreen extends Screen {
 				ShhhHealthConfig.save();
 				button.setMessage(getShowSelfMessage());
 			}
-		).width(210).build();
-		content.addChild(showSelfButton);
+		).width(BUTTON_WIDTH).build();
+		rightCol.addChild(showSelfButton);
 		addRenderableWidget(showSelfButton);
 
-		// 8. Dynamic Color Grading
+		// 9. Dynamic Color Grading
 		Button colorGradingButton = Button.builder(
 			getColorGradingMessage(),
 			button -> {
@@ -151,11 +160,11 @@ public class ShhhHealthConfigScreen extends Screen {
 				ShhhHealthConfig.save();
 				button.setMessage(getColorGradingMessage());
 			}
-		).width(210).build();
-		content.addChild(colorGradingButton);
+		).width(BUTTON_WIDTH).build();
+		rightCol.addChild(colorGradingButton);
 		addRenderableWidget(colorGradingButton);
 
-		// 9. Scoreboard / Public Server Fallback
+		// 10. Scoreboard / Public Server Fallback
 		Button scoreboardButton = Button.builder(
 			getScoreboardMessage(),
 			button -> {
@@ -164,14 +173,17 @@ public class ShhhHealthConfigScreen extends Screen {
 				ShhhHealthConfig.save();
 				button.setMessage(getScoreboardMessage());
 			}
-		).width(210).build();
-		content.addChild(scoreboardButton);
+		).width(BUTTON_WIDTH).build();
+		rightCol.addChild(scoreboardButton);
 		addRenderableWidget(scoreboardButton);
 
+		// Assemble columns into horizontal content
+		content.addChild(leftCol);
+		content.addChild(rightCol);
 		this.layout.addToContents(content);
 
-		// 10. Done Button
-		Button doneButton = Button.builder(CommonComponents.GUI_DONE, button -> onClose()).width(210).build();
+		// Footer: Standard 200px Done Button
+		Button doneButton = Button.builder(CommonComponents.GUI_DONE, button -> onClose()).width(200).build();
 		this.layout.addToFooter(doneButton);
 		addRenderableWidget(doneButton);
 

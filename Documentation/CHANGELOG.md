@@ -2,6 +2,24 @@
 
 All notable changes to the "Shhh Player Health Indicators" project will be documented in this file.
 
+## [1.3.0] - Client Commands, Responsive 2-Column UI & Render Performance Optimizations
+
+### Client Commands:
+- **Command Suite**: Registered client-side commands `/healthindicators`, `/phi`, and `/shhhhealth` via `fabric-command-api-v2` (`ClientCommands`).
+- **Subcommands**:
+  - `/phi` / `/phi config`: Opens the settings screen safely from chat.
+  - `/phi toggle`: Fast toggles indicators ON/OFF with localized feedback.
+  - `/phi preset <hearts|compact|bar|numeric|lifesteal>`: Switches presets directly from chat with tab completion.
+  - `/phi help`: Command overview and syntax.
+
+### UI & UX Polish:
+- **Responsive 2-Column Settings Screen**: Converted single vertical 10-button column into a balanced 2-column layout (5 options on left, 5 on right) with standard 150px buttons. Eliminates screen overflow and button clipping across all GUI scales (1–6).
+- **Refined Button Text**: Concise, clean labels designed specifically for 150px button widths.
+
+### High-Frequency Render Loop Optimizations:
+- **Throttled Scoreboard Scanning**: Added `resolveHealthObjective` in `HealthTracker` with 1000ms scan throttling and scoreboard instance caching. Eliminates continuous `scoreboard.getObjectives()` and `COMMON_LIFESTEAL_OBJECTIVES` iteration loops on every frame for every visible entity.
+- **Allocation-Free Number Formatting**: Replaced `String.format(Locale.ROOT, "%.1f", val)` in `HealthComponentBuilder.formatNumber` with fast integer arithmetic, removing recurring garbage collector pressure in 144+ FPS environments.
+
 ## [1.2.0] - Authentic Minecraft Heart Textures & Sprite Sheet Overhaul
 
 ### Authentic 9x9 Heart Sprites:

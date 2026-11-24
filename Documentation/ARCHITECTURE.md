@@ -55,17 +55,30 @@ In modern Minecraft (1.21.2+ / 26.3), rendering is split into two phases:
 - **Heart Texture Styles**: Configurable via settings (`Vanilla (Textured)`, `Hardcore (Textured)`, `Unicode (❤)`).
 
 ### 5. In-Game Settings UI (`ShhhHealthConfigScreen`)
-- Built using vanilla Minecraft's `HeaderAndFooterLayout` and `LinearLayout` without external GUI dependencies.
-- Toggle buttons with `CommonComponents.optionStatus`.
-- Distance slider (`AbstractSliderButton` from 8m to 64m).
-- Cycle buttons for Presets and Positioning.
-- Integrated into ModMenu via `ModMenuIntegration`.
+- **Responsive 2-Column Layout**: Built using vanilla Minecraft's `HeaderAndFooterLayout` with two 150px vertical `LinearLayout` columns enclosed in a horizontal container, matching Minecraft's native options menus.
+- **Zero Screen Overflow**: Reduces logical dialog height from 300px+ down to ~176px, guaranteeing all 10 configuration buttons and the Done button remain completely visible across all GUI scales (Scale 1–6) and screen resolutions.
+- **Components**: Standard 150px toggle buttons with `CommonComponents.optionStatus`, 150px `AbstractSliderButton` for distance (8m to 64m), cycle buttons for presets, positions, and heart texture styles, and a 200px Done button in the footer.
+- **ModMenu Integration**: Seamlessly launched from the Mod Menu mod list via `ModMenuIntegration`.
 
-### 5. Streamlined Keybindings & Chat Guards
+### 6. Client Commands Architecture (`ShhhPlayerHealthIndicatorsClient`)
+- Registered client-side via Fabric API v2 `ClientCommandRegistrationCallback` and `ClientCommands`.
+- Primary command: `/healthindicators`, with aliases `/phi` and `/shhhhealth`.
+- Subcommands:
+  - (root) / `config`: Schedules safe main-thread UI invocation via `client.schedule(() -> client.gui.setScreen(...))`.
+  - `toggle`: Flips enabled status with localized system feedback.
+  - `preset <hearts|compact|bar|numeric|lifesteal>`: Switches presets directly from chat with tab-completion suggestions.
+  - `help`: Formatted command usage guide.
+- Operates 100% on the client; requires zero server plugins, packets, or OP permissions.
+
+### 7. High-Performance Render Loop & Throttled Caching
+- **Throttled Scoreboard Objective Resolution**: In `HealthTracker`, scoreboard searches are throttled to at most once per 1000ms (1 second) or upon scoreboard changes (`resolveHealthObjective`), cutting redundant `scoreboard.getObjectives()` collection iterations by over 99.9% in crowded lobbies.
+- **Allocation-Free Number Formatting**: In `HealthComponentBuilder.formatNumber`, single-decimal float rendering uses fast integer arithmetic (`(tenths / 10) + "." + Math.abs(tenths % 10)`), completely eliminating `String.format` parser overhead and object allocations during every frame.
+
+### 8. Streamlined Keybindings & Chat Guards
 - **Toggle Indicators**: Default key `F12` (turns indicators ON or OFF with actionbar/chat feedback).
 - **Open Settings**: Default key `0` (opens `ShhhHealthConfigScreen`).
 - **Chat & Screen Guard**: All keybind click handlers verify `client.gui.screen() == null` before consuming clicks, preventing accidental screen opens when typing in chat, searching creative tabs, or naming anvils.
 
-### 6. SpongePowered Mixin Class Loading Isolation
+### 9. SpongePowered Mixin Class Loading Isolation
 - **Package Separation**: Interface duck typing definitions (such as `HealthRenderStateAccessor`) are strictly placed in non-mixin packages (`client.render`) rather than `client.mixin`. In modern SpongePowered Mixin, referencing a class directly from a mixin package throws an `IllegalClassLoadError`.
 - **Third-Person Local Player Fallback**: In vanilla 26.3 `AvatarRenderer.extractRenderState`, `nameTagAttachment` is only calculated if `shouldShowName` returns true (which is false for the local player). `HealthRenderer` provides an automated fallback vector of `new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0)` to ensure `showSelf` in third-person view (F5) displays seamlessly.

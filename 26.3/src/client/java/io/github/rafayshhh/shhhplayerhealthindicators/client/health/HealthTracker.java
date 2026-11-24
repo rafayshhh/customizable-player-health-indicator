@@ -25,6 +25,11 @@ public class HealthTracker {
 		"health", "hp", "hearts", "lifesteal", "life", "lifesteal_health"
 	};
 
+	// Throttled objective cache to eliminate per-frame scoreboard scanning overhead
+	private static Objective cachedHealthObjective = null;
+	private static long lastObjectiveScanTime = 0L;
+	private static Scoreboard lastScoreboard = null;
+
 	public static HealthInfo extract(Avatar entity) {
 		if (entity == null) {
 			return null;
@@ -83,6 +88,42 @@ public class HealthTracker {
 			return null;
 		}
 
+		Objective obj = resolveHealthObjective(scoreboard);
+		if (obj == null) {
+			return null;
+		}
+
+		// Read score using entity, falling back to name-only ScoreHolder
+		ReadOnlyScoreInfo scoreInfo = scoreboard.getPlayerScoreInfo(entity, obj);
+		if (scoreInfo == null) {
+			String name = entity.getScoreboardName();
+			if (name != null && !name.isEmpty()) {
+				scoreInfo = scoreboard.getPlayerScoreInfo(ScoreHolder.forNameOnly(name), obj);
+			}
+		}
+
+		if (scoreInfo != null && scoreInfo.value() > 0) {
+			return (float) scoreInfo.value();
+		}
+
+		return null;
+	}
+
+	/**
+	 * Throttles scoreboard search to at most once per 1000ms (1 second) or when scoreboard changes.
+	 * Eliminates redundant objective scanning loops on every frame for every visible entity.
+	 */
+	private static Objective resolveHealthObjective(Scoreboard scoreboard) {
+		long now = System.currentTimeMillis();
+		if (scoreboard != lastScoreboard || now - lastObjectiveScanTime > 1000L) {
+			lastScoreboard = scoreboard;
+			lastObjectiveScanTime = now;
+			cachedHealthObjective = findHealthObjective(scoreboard);
+		}
+		return cachedHealthObjective;
+	}
+
+	private static Objective findHealthObjective(Scoreboard scoreboard) {
 		// 1. Check DisplaySlot.BELOW_NAME
 		Objective obj = scoreboard.getDisplayObjective(DisplaySlot.BELOW_NAME);
 
@@ -111,23 +152,6 @@ public class HealthTracker {
 			}
 		}
 
-		if (obj == null) {
-			return null;
-		}
-
-		// Read score using entity, falling back to name-only ScoreHolder
-		ReadOnlyScoreInfo scoreInfo = scoreboard.getPlayerScoreInfo(entity, obj);
-		if (scoreInfo == null) {
-			String name = entity.getScoreboardName();
-			if (name != null && !name.isEmpty()) {
-				scoreInfo = scoreboard.getPlayerScoreInfo(ScoreHolder.forNameOnly(name), obj);
-			}
-		}
-
-		if (scoreInfo != null && scoreInfo.value() > 0) {
-			return (float) scoreInfo.value();
-		}
-
-		return null;
+		return obj;
 	}
 }
