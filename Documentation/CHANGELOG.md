@@ -1,11 +1,11 @@
 # Changelog
 
-All notable changes to the "Shhh Player Health Indicators" project will be documented in this file.
+All notable changes to the "Customizable Player Health Indicator" project will be documented in this file.
 
 ## [1.3.0] - Client Commands, Responsive 2-Column UI & Render Performance Optimizations
 
 ### Client Commands:
-- **Command Suite**: Registered client-side commands `/healthindicators`, `/phi`, and `/shhhhealth` via `fabric-command-api-v2` (`ClientCommands`).
+- **Command Suite**: Registered client-side commands `/healthindicators`, `/phi`, and `/customhealth` via `fabric-command-api-v2` (`ClientCommands`).
 - **Subcommands**:
   - `/phi` / `/phi config`: Opens the settings screen safely from chat.
   - `/phi toggle`: Fast toggles indicators ON/OFF with localized feedback.
@@ -25,11 +25,11 @@ All notable changes to the "Shhh Player Health Indicators" project will be docum
 ### Authentic 9x9 Heart Sprites:
 - **Vanilla Sprite Sheet (`hearts.png`)**: Composite 144x9 sprite sheet compiled directly from official vanilla Minecraft HUD heart sprites (`container.png`, `full.png`, `half.png`, `absorbing_full.png`, `absorbing_half.png`, `container_hardcore.png`, etc.).
 - **Pixel-Art Accuracy**: Replaced flat monochrome unicode text glyphs (`"❤"`) with true pixel-art hearts featuring iconic black borders, specular highlights, and shaded depth.
-- **PUA Font Integration**: Registered under `shhh-player-health-indicators:hearts` and `minecraft:default` with ascent 7 and height 9, providing automatic billboard rotation, lighting, sneaking opacity, and dynamic background box padding.
+- **PUA Font Integration**: Registered under `customizable-player-health-indicator:hearts` and `minecraft:default` with ascent 7 and height 9, providing automatic billboard rotation, lighting, sneaking opacity, and dynamic background box padding.
 - **Multi-Preset Integration**:
   - `Classic Hearts`: True red hearts, half hearts, empty containers, gold absorption, and RPG tier hearts.
   - `Compact`, `Health Bar`, `Minimal Numeric`, `Lifesteal`: Anchored with pixel-art heart sprites and absorption icons.
-- **Heart Texture Style Setting**: Added configurable setting in `ShhhHealthConfigScreen` allowing players to switch between `Vanilla (Textured)`, `Hardcore (Textured)`, and `Unicode (❤)`.
+- **Heart Texture Style Setting**: Added configurable setting in `CustomizableHealthConfigScreen` allowing players to switch between `Vanilla (Textured)`, `Hardcore (Textured)`, and `Unicode (❤)`.
 
 ## [1.1.0] - Lifesteal Server Compatibility & Complete Presets Overhaul
 
@@ -54,11 +54,11 @@ All notable changes to the "Shhh Player Health Indicators" project will be docum
 
 ### Settings Menu Enhancements:
 - Added dedicated toggle button for **Public / Lifesteal Server Fallback**.
-- Tightened widget spacing in `ShhhHealthConfigScreen` for improved presentation on all GUI scales.
+- Tightened widget spacing in `CustomizableHealthConfigScreen` for improved presentation on all GUI scales.
 
 ## [1.0.0] - Official Release - Modern Overhead Health Indicators for Fabric 26.3
 
-**Shhh Player Health Indicators v1.0.0** is the debut release for Minecraft 26.3 on Fabric (Client-Only).
+**Customizable Player Health Indicator v1.0.0** is the debut release for Minecraft 26.3 on Fabric (Client-Only).
 
 ### Features:
 - **Overhead Health Indicators**:

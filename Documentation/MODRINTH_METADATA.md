@@ -1,7 +1,7 @@
 # Modrinth Project Metadata & Setup Guide
 
-- **Mod Name**: Shhh Player Health Indicators
-- **Mod Slug**: `shhh-player-health-indicators`
+- **Mod Name**: Customizable Player Health Indicator
+- **Mod Slug**: `customizable-player-health-indicator`
 - **Author**: RafayShhh (https://modrinth.com/user/RafayShhh)
 - **Target Version**: Minecraft 26.3 (Fabric)
 
@@ -11,15 +11,15 @@
 
 | Field | Value to Enter | Notes |
 | :--- | :--- | :--- |
-| **Project Name** | Shhh Player Health Indicators | The public display name. |
-| **Project Slug / ID** | `shhh-player-health-indicators` | URL: `https://modrinth.com/mod/shhh-player-health-indicators` |
+| **Project Name** | Customizable Player Health Indicator | The public display name. |
+| **Project Slug / ID** | `customizable-player-health-indicator` | URL: `https://modrinth.com/mod/customizable-player-health-indicator` |
 | **Project Type** | Mod | Standard client mod. |
 | **Short Summary** | Overhead player health indicators with authentic heart textures, Lifesteal SMP & absorption support. | Under 100 characters. |
 | **Categories** | Utility, PvP | Primary categories. |
 | **Client / Server Side** | Client: Required, Server: Unsupported | Pure client-side mod. |
 | **License** | MIT | Standard open source license. |
-| **Source Repository** | https://github.com/rafayshhh/shhh-player-health-indicators | GitHub repository link. |
-| **Issue Tracker** | https://github.com/rafayshhh/shhh-player-health-indicators/issues | GitHub issues link. |
+| **Source Repository** | https://github.com/rafayshhh/customizable-player-health-indicator | GitHub repository link. |
+| **Issue Tracker** | https://github.com/rafayshhh/customizable-player-health-indicator/issues | GitHub issues link. |
 | **Project Icon** | Upload `Documentation/showcase/icon.png` (or `Assets/icon.png`) | Square PNG. |
 
 ---
@@ -27,7 +27,7 @@
 ## Mod Description Body (Markdown for Modrinth Page)
 
 ```markdown
-# Shhh Player Health Indicators
+# Customizable Player Health Indicator
 
 **A modern, customizable client-side Fabric mod that displays overhead player health indicators with Golden Apple absorption support, multiple visual presets, and public server compatibility.**
 

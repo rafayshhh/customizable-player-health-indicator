@@ -1,8 +1,9 @@
-package io.github.rafayshhh.shhhplayerhealthindicators.client.gui;
+package io.github.rafayshhh.customizableplayerhealthindicator.client.gui;
 
-import io.github.rafayshhh.shhhplayerhealthindicators.client.config.HealthPreset;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.config.IndicatorPosition;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.config.ShhhHealthConfig;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.CustomizableHealthConfig;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.HealthPreset;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.HeartTextureStyle;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.IndicatorPosition;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -12,18 +13,18 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 /**
- * In-game configuration screen for Shhh Player Health Indicators.
+ * In-game configuration screen for Customizable Player Health Indicator.
  * Balanced 2-column responsive layout preventing screen overflow on all GUI scales.
  */
-public class ShhhHealthConfigScreen extends Screen {
+public class CustomizableHealthConfigScreen extends Screen {
 	private static final int BUTTON_WIDTH = 150;
 	private static final int BUTTON_HEIGHT = 20;
 
 	private final Screen parent;
 	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
-	public ShhhHealthConfigScreen(Screen parent) {
-		super(Component.translatable("shhh-player-health-indicators.config.title"));
+	public CustomizableHealthConfigScreen(Screen parent) {
+		super(Component.translatable("customizable-player-health-indicator.config.title"));
 		this.parent = parent;
 	}
 
@@ -41,9 +42,9 @@ public class ShhhHealthConfigScreen extends Screen {
 		Button enableButton = Button.builder(
 			getEnableMessage(),
 			button -> {
-				ShhhHealthConfig config = ShhhHealthConfig.get();
+				CustomizableHealthConfig config = CustomizableHealthConfig.get();
 				config.enabled = !config.enabled;
-				ShhhHealthConfig.save();
+				CustomizableHealthConfig.save();
 				button.setMessage(getEnableMessage());
 			}
 		).width(BUTTON_WIDTH).build();
@@ -54,9 +55,9 @@ public class ShhhHealthConfigScreen extends Screen {
 		Button presetButton = Button.builder(
 			getPresetMessage(),
 			button -> {
-				ShhhHealthConfig config = ShhhHealthConfig.get();
+				CustomizableHealthConfig config = CustomizableHealthConfig.get();
 				config.preset = config.preset.next();
-				ShhhHealthConfig.save();
+				CustomizableHealthConfig.save();
 				button.setMessage(getPresetMessage());
 			}
 		).width(BUTTON_WIDTH).build();
@@ -67,9 +68,9 @@ public class ShhhHealthConfigScreen extends Screen {
 		Button positionButton = Button.builder(
 			getPositionMessage(),
 			button -> {
-				ShhhHealthConfig config = ShhhHealthConfig.get();
+				CustomizableHealthConfig config = CustomizableHealthConfig.get();
 				config.position = config.position.next();
-				ShhhHealthConfig.save();
+				CustomizableHealthConfig.save();
 				button.setMessage(getPositionMessage());
 			}
 		).width(BUTTON_WIDTH).build();
@@ -80,9 +81,9 @@ public class ShhhHealthConfigScreen extends Screen {
 		Button textureButton = Button.builder(
 			getTextureMessage(),
 			button -> {
-				ShhhHealthConfig config = ShhhHealthConfig.get();
+				CustomizableHealthConfig config = CustomizableHealthConfig.get();
 				config.heartTexture = config.heartTexture.next();
-				ShhhHealthConfig.save();
+				CustomizableHealthConfig.save();
 				button.setMessage(getTextureMessage());
 			}
 		).width(BUTTON_WIDTH).build();
@@ -93,9 +94,9 @@ public class ShhhHealthConfigScreen extends Screen {
 		Button absorptionButton = Button.builder(
 			getAbsorptionMessage(),
 			button -> {
-				ShhhHealthConfig config = ShhhHealthConfig.get();
+				CustomizableHealthConfig config = CustomizableHealthConfig.get();
 				config.showAbsorption = !config.showAbsorption;
-				ShhhHealthConfig.save();
+				CustomizableHealthConfig.save();
 				button.setMessage(getAbsorptionMessage());
 			}
 		).width(BUTTON_WIDTH).build();
@@ -105,23 +106,23 @@ public class ShhhHealthConfigScreen extends Screen {
 		// --- Right Column (5 Options) ---
 
 		// 6. Max Distance Slider (8 blocks to 64 blocks)
-		double initialDist = (ShhhHealthConfig.get().maxDistance - 8.0) / (64.0 - 8.0);
+		double initialDist = (CustomizableHealthConfig.get().maxDistance - 8.0) / (64.0 - 8.0);
 		AbstractSliderButton distanceSlider = new AbstractSliderButton(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, CommonComponents.EMPTY, initialDist) {
 			@Override
 			protected void updateMessage() {
-				int dist = Math.round(ShhhHealthConfig.get().maxDistance);
-				setMessage(Component.translatable("shhh-player-health-indicators.config.distance", dist));
+				int dist = Math.round(CustomizableHealthConfig.get().maxDistance);
+				setMessage(Component.translatable("customizable-player-health-indicator.config.distance", dist));
 			}
 
 			@Override
 			protected void applyValue() {
 				float dist = 8.0f + (float) this.value * (64.0f - 8.0f);
-				ShhhHealthConfig.get().maxDistance = Math.round(dist);
-				ShhhHealthConfig.save();
+				CustomizableHealthConfig.get().maxDistance = Math.round(dist);
+				CustomizableHealthConfig.save();
 				updateMessage();
 			}
 		};
-		distanceSlider.setMessage(Component.translatable("shhh-player-health-indicators.config.distance", Math.round(ShhhHealthConfig.get().maxDistance)));
+		distanceSlider.setMessage(Component.translatable("customizable-player-health-indicator.config.distance", Math.round(CustomizableHealthConfig.get().maxDistance)));
 		rightCol.addChild(distanceSlider);
 		addRenderableWidget(distanceSlider);
 
@@ -129,9 +130,9 @@ public class ShhhHealthConfigScreen extends Screen {
 		Button sneakingButton = Button.builder(
 			getSneakingMessage(),
 			button -> {
-				ShhhHealthConfig config = ShhhHealthConfig.get();
+				CustomizableHealthConfig config = CustomizableHealthConfig.get();
 				config.hideWhenSneaking = !config.hideWhenSneaking;
-				ShhhHealthConfig.save();
+				CustomizableHealthConfig.save();
 				button.setMessage(getSneakingMessage());
 			}
 		).width(BUTTON_WIDTH).build();
@@ -142,9 +143,9 @@ public class ShhhHealthConfigScreen extends Screen {
 		Button showSelfButton = Button.builder(
 			getShowSelfMessage(),
 			button -> {
-				ShhhHealthConfig config = ShhhHealthConfig.get();
+				CustomizableHealthConfig config = CustomizableHealthConfig.get();
 				config.showSelf = !config.showSelf;
-				ShhhHealthConfig.save();
+				CustomizableHealthConfig.save();
 				button.setMessage(getShowSelfMessage());
 			}
 		).width(BUTTON_WIDTH).build();
@@ -155,9 +156,9 @@ public class ShhhHealthConfigScreen extends Screen {
 		Button colorGradingButton = Button.builder(
 			getColorGradingMessage(),
 			button -> {
-				ShhhHealthConfig config = ShhhHealthConfig.get();
+				CustomizableHealthConfig config = CustomizableHealthConfig.get();
 				config.colorGrading = !config.colorGrading;
-				ShhhHealthConfig.save();
+				CustomizableHealthConfig.save();
 				button.setMessage(getColorGradingMessage());
 			}
 		).width(BUTTON_WIDTH).build();
@@ -168,9 +169,9 @@ public class ShhhHealthConfigScreen extends Screen {
 		Button scoreboardButton = Button.builder(
 			getScoreboardMessage(),
 			button -> {
-				ShhhHealthConfig config = ShhhHealthConfig.get();
+				CustomizableHealthConfig config = CustomizableHealthConfig.get();
 				config.scoreboardFallback = !config.scoreboardFallback;
-				ShhhHealthConfig.save();
+				CustomizableHealthConfig.save();
 				button.setMessage(getScoreboardMessage());
 			}
 		).width(BUTTON_WIDTH).build();
@@ -197,7 +198,7 @@ public class ShhhHealthConfigScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		ShhhHealthConfig.save();
+		CustomizableHealthConfig.save();
 		if (this.minecraft != null) {
 			this.minecraft.gui.setScreen(this.parent);
 		}
@@ -205,61 +206,61 @@ public class ShhhHealthConfigScreen extends Screen {
 
 	private Component getEnableMessage() {
 		return CommonComponents.optionStatus(
-			Component.translatable("shhh-player-health-indicators.config.enabled"),
-			ShhhHealthConfig.get().enabled
+			Component.translatable("customizable-player-health-indicator.config.enabled"),
+			CustomizableHealthConfig.get().enabled
 		);
 	}
 
 	private Component getPresetMessage() {
-		return Component.translatable("shhh-player-health-indicators.config.preset")
+		return Component.translatable("customizable-player-health-indicator.config.preset")
 			.append(": ")
-			.append(ShhhHealthConfig.get().preset.getDisplayName());
+			.append(CustomizableHealthConfig.get().preset.getDisplayName());
 	}
 
 	private Component getPositionMessage() {
-		return Component.translatable("shhh-player-health-indicators.config.position")
+		return Component.translatable("customizable-player-health-indicator.config.position")
 			.append(": ")
-			.append(ShhhHealthConfig.get().position.getDisplayName());
+			.append(CustomizableHealthConfig.get().position.getDisplayName());
 	}
 
 	private Component getTextureMessage() {
-		return Component.translatable("shhh-player-health-indicators.config.heart_texture")
+		return Component.translatable("customizable-player-health-indicator.config.heart_texture")
 			.append(": ")
-			.append(ShhhHealthConfig.get().heartTexture.getDisplayName());
+			.append(CustomizableHealthConfig.get().heartTexture.getDisplayName());
 	}
 
 	private Component getAbsorptionMessage() {
 		return CommonComponents.optionStatus(
-			Component.translatable("shhh-player-health-indicators.config.show_absorption"),
-			ShhhHealthConfig.get().showAbsorption
+			Component.translatable("customizable-player-health-indicator.config.show_absorption"),
+			CustomizableHealthConfig.get().showAbsorption
 		);
 	}
 
 	private Component getSneakingMessage() {
 		return CommonComponents.optionStatus(
-			Component.translatable("shhh-player-health-indicators.config.hide_sneaking"),
-			ShhhHealthConfig.get().hideWhenSneaking
+			Component.translatable("customizable-player-health-indicator.config.hide_sneaking"),
+			CustomizableHealthConfig.get().hideWhenSneaking
 		);
 	}
 
 	private Component getShowSelfMessage() {
 		return CommonComponents.optionStatus(
-			Component.translatable("shhh-player-health-indicators.config.show_self"),
-			ShhhHealthConfig.get().showSelf
+			Component.translatable("customizable-player-health-indicator.config.show_self"),
+			CustomizableHealthConfig.get().showSelf
 		);
 	}
 
 	private Component getColorGradingMessage() {
 		return CommonComponents.optionStatus(
-			Component.translatable("shhh-player-health-indicators.config.color_grading"),
-			ShhhHealthConfig.get().colorGrading
+			Component.translatable("customizable-player-health-indicator.config.color_grading"),
+			CustomizableHealthConfig.get().colorGrading
 		);
 	}
 
 	private Component getScoreboardMessage() {
 		return CommonComponents.optionStatus(
-			Component.translatable("shhh-player-health-indicators.config.scoreboard_fallback"),
-			ShhhHealthConfig.get().scoreboardFallback
+			Component.translatable("customizable-player-health-indicator.config.scoreboard_fallback"),
+			CustomizableHealthConfig.get().scoreboardFallback
 		);
 	}
 }

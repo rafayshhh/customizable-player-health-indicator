@@ -1,12 +1,12 @@
-package io.github.rafayshhh.shhhplayerhealthindicators.client;
+package io.github.rafayshhh.customizableplayerhealthindicator.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import io.github.rafayshhh.shhhplayerhealthindicators.ShhhPlayerHealthIndicators;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.config.HealthPreset;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.config.ShhhHealthConfig;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.gui.ShhhHealthConfigScreen;
+import io.github.rafayshhh.customizableplayerhealthindicator.CustomizablePlayerHealthIndicator;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.CustomizableHealthConfig;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.HealthPreset;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.gui.CustomizableHealthConfigScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -22,18 +22,18 @@ import net.minecraft.resources.Identifier;
 import java.util.Locale;
 
 /**
- * Main client entrypoint for Shhh Player Health Indicators.
+ * Main client entrypoint for Customizable Player Health Indicator.
  * Handles keybinding registration, command registration, tick event consumption, and user feedback.
  */
-public class ShhhPlayerHealthIndicatorsClient implements ClientModInitializer {
+public class CustomizablePlayerHealthIndicatorClient implements ClientModInitializer {
 	public static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
-		Identifier.fromNamespaceAndPath(ShhhPlayerHealthIndicators.MOD_ID, "main")
+		Identifier.fromNamespaceAndPath(CustomizablePlayerHealthIndicator.MOD_ID, "main")
 	);
 
 	// Keybind 1: Toggle Health Indicators ON/OFF (Default: F12)
 	public static final KeyMapping TOGGLE_KEY = KeyMappingHelper.registerKeyMapping(
 		new KeyMapping(
-			"key.shhh-player-health-indicators.toggle",
+			"key.customizable-player-health-indicator.toggle",
 			InputConstants.KEY_F12,
 			KEY_CATEGORY
 		)
@@ -42,7 +42,7 @@ public class ShhhPlayerHealthIndicatorsClient implements ClientModInitializer {
 	// Keybind 2: Open Settings Screen (Default: 0)
 	public static final KeyMapping SETTINGS_KEY = KeyMappingHelper.registerKeyMapping(
 		new KeyMapping(
-			"key.shhh-player-health-indicators.settings",
+			"key.customizable-player-health-indicator.settings",
 			InputConstants.KEY_0,
 			KEY_CATEGORY
 		)
@@ -51,13 +51,14 @@ public class ShhhPlayerHealthIndicatorsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		// 1. Initialize configuration from disk
-		ShhhHealthConfig.load();
+		CustomizableHealthConfig.load();
 
 		// 2. Register client-side commands
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+			registerCommands(dispatcher, "cphi");
 			registerCommands(dispatcher, "healthindicators");
 			registerCommands(dispatcher, "phi");
-			registerCommands(dispatcher, "shhhhealth");
+			registerCommands(dispatcher, "customhealth");
 		});
 
 		// 3. Register tick listener for responsive keybind handling
@@ -73,25 +74,25 @@ public class ShhhPlayerHealthIndicatorsClient implements ClientModInitializer {
 
 			// Handle Open Settings Key (0)
 			while (SETTINGS_KEY.consumeClick()) {
-				client.gui.setScreen(new ShhhHealthConfigScreen(client.gui.screen()));
+				client.gui.setScreen(new CustomizableHealthConfigScreen(client.gui.screen()));
 			}
 		});
 
-		ShhhPlayerHealthIndicators.LOGGER.info("Initialized {} (Fabric 26.3)", ShhhPlayerHealthIndicators.MOD_NAME);
+		CustomizablePlayerHealthIndicator.LOGGER.info("Initialized {} (Fabric 26.3)", CustomizablePlayerHealthIndicator.MOD_NAME);
 	}
 
 	private static void toggleEnabled(Minecraft client) {
-		ShhhHealthConfig config = ShhhHealthConfig.get();
+		CustomizableHealthConfig config = CustomizableHealthConfig.get();
 		config.enabled = !config.enabled;
-		ShhhHealthConfig.save();
+		CustomizableHealthConfig.save();
 
 		if (client.player != null) {
 			Component feedback;
 			if (config.enabled) {
-				feedback = Component.translatable("shhh-player-health-indicators.feedback.enabled", config.preset.getDisplayName())
+				feedback = Component.translatable("customizable-player-health-indicator.feedback.enabled", config.preset.getDisplayName())
 					.withStyle(ChatFormatting.GREEN);
 			} else {
-				feedback = Component.translatable("shhh-player-health-indicators.feedback.disabled")
+				feedback = Component.translatable("customizable-player-health-indicator.feedback.disabled")
 					.withStyle(ChatFormatting.RED);
 			}
 			client.player.sendSystemMessage(feedback);
@@ -103,30 +104,30 @@ public class ShhhPlayerHealthIndicatorsClient implements ClientModInitializer {
 			ClientCommands.literal(commandName)
 				.executes(context -> {
 					Minecraft client = context.getSource().getClient();
-					client.schedule(() -> client.gui.setScreen(new ShhhHealthConfigScreen(null)));
+					client.schedule(() -> client.gui.setScreen(new CustomizableHealthConfigScreen(null)));
 					return 1;
 				})
 				.then(
 					ClientCommands.literal("config")
 						.executes(context -> {
 							Minecraft client = context.getSource().getClient();
-							client.schedule(() -> client.gui.setScreen(new ShhhHealthConfigScreen(null)));
+							client.schedule(() -> client.gui.setScreen(new CustomizableHealthConfigScreen(null)));
 							return 1;
 						})
 				)
 				.then(
 					ClientCommands.literal("toggle")
 						.executes(context -> {
-							ShhhHealthConfig config = ShhhHealthConfig.get();
+							CustomizableHealthConfig config = CustomizableHealthConfig.get();
 							config.enabled = !config.enabled;
-							ShhhHealthConfig.save();
+							CustomizableHealthConfig.save();
 
 							Component feedback;
 							if (config.enabled) {
-								feedback = Component.translatable("shhh-player-health-indicators.feedback.enabled", config.preset.getDisplayName())
+								feedback = Component.translatable("customizable-player-health-indicator.feedback.enabled", config.preset.getDisplayName())
 									.withStyle(ChatFormatting.GREEN);
 							} else {
-								feedback = Component.translatable("shhh-player-health-indicators.feedback.disabled")
+								feedback = Component.translatable("customizable-player-health-indicator.feedback.disabled")
 									.withStyle(ChatFormatting.RED);
 							}
 							context.getSource().sendFeedback(feedback);
@@ -147,18 +148,18 @@ public class ShhhPlayerHealthIndicatorsClient implements ClientModInitializer {
 									String rawPreset = StringArgumentType.getString(context, "preset");
 									try {
 										HealthPreset selected = HealthPreset.valueOf(rawPreset.toUpperCase(Locale.ROOT));
-										ShhhHealthConfig config = ShhhHealthConfig.get();
+										CustomizableHealthConfig config = CustomizableHealthConfig.get();
 										config.preset = selected;
-										ShhhHealthConfig.save();
+										CustomizableHealthConfig.save();
 
 										context.getSource().sendFeedback(
-											Component.translatable("shhh-player-health-indicators.feedback.preset_changed", selected.getDisplayName())
+											Component.translatable("customizable-player-health-indicator.feedback.preset_changed", selected.getDisplayName())
 												.withStyle(ChatFormatting.GREEN)
 										);
 										return 1;
 									} catch (IllegalArgumentException e) {
 										context.getSource().sendError(
-											Component.translatable("shhh-player-health-indicators.command.invalid_preset", rawPreset)
+											Component.translatable("customizable-player-health-indicator.command.invalid_preset", rawPreset)
 												.withStyle(ChatFormatting.RED)
 										);
 										return 0;
@@ -170,20 +171,20 @@ public class ShhhPlayerHealthIndicatorsClient implements ClientModInitializer {
 					ClientCommands.literal("help")
 						.executes(context -> {
 							context.getSource().sendFeedback(
-								Component.translatable("shhh-player-health-indicators.command.help_header")
+								Component.translatable("customizable-player-health-indicator.command.help_header")
 									.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
 							);
 							context.getSource().sendFeedback(
 								Component.literal("/" + commandName + " - ").withStyle(ChatFormatting.YELLOW)
-									.append(Component.translatable("shhh-player-health-indicators.command.help_open_gui").withStyle(ChatFormatting.WHITE))
+									.append(Component.translatable("customizable-player-health-indicator.command.help_open_gui").withStyle(ChatFormatting.WHITE))
 							);
 							context.getSource().sendFeedback(
 								Component.literal("/" + commandName + " toggle - ").withStyle(ChatFormatting.YELLOW)
-									.append(Component.translatable("shhh-player-health-indicators.command.help_toggle").withStyle(ChatFormatting.WHITE))
+									.append(Component.translatable("customizable-player-health-indicator.command.help_toggle").withStyle(ChatFormatting.WHITE))
 							);
 							context.getSource().sendFeedback(
 								Component.literal("/" + commandName + " preset <name> - ").withStyle(ChatFormatting.YELLOW)
-									.append(Component.translatable("shhh-player-health-indicators.command.help_preset").withStyle(ChatFormatting.WHITE))
+									.append(Component.translatable("customizable-player-health-indicator.command.help_preset").withStyle(ChatFormatting.WHITE))
 							);
 							return 1;
 						})

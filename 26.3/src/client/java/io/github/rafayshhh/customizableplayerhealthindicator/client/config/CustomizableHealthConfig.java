@@ -1,9 +1,9 @@
-package io.github.rafayshhh.shhhplayerhealthindicators.client.config;
+package io.github.rafayshhh.customizableplayerhealthindicator.client.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
-import io.github.rafayshhh.shhhplayerhealthindicators.ShhhPlayerHealthIndicators;
+import io.github.rafayshhh.customizableplayerhealthindicator.CustomizablePlayerHealthIndicator;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.Reader;
@@ -13,14 +13,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Thread-safe configuration manager for Shhh Player Health Indicators.
+ * Thread-safe configuration manager for Customizable Player Health Indicator.
  * Handles loading, dirty-check saving, sanitization, and automatic error recovery.
  */
-public class ShhhHealthConfig {
+public class CustomizableHealthConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("shhh-player-health-indicators.json");
+	private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("customizable-player-health-indicator.json");
+	private static final Path LEGACY_CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("shhh-player-health-indicators.json");
 
-	private static ShhhHealthConfig instance;
+	private static CustomizableHealthConfig instance;
 
 	// Configurable settings
 	public boolean enabled = true;
@@ -47,7 +48,7 @@ public class ShhhHealthConfig {
 	private transient boolean lastSavedScoreboardFallback = true;
 	private transient boolean isInitialized = false;
 
-	public static ShhhHealthConfig get() {
+	public static CustomizableHealthConfig get() {
 		if (instance == null) {
 			load();
 		}
@@ -57,34 +58,36 @@ public class ShhhHealthConfig {
 	public static synchronized void load() {
 		boolean needsRewrite = false;
 
-		if (Files.exists(CONFIG_PATH)) {
+		Path pathToLoad = Files.exists(CONFIG_PATH) ? CONFIG_PATH : (Files.exists(LEGACY_CONFIG_PATH) ? LEGACY_CONFIG_PATH : null);
+
+		if (pathToLoad != null) {
 			try {
-				long fileSize = Files.size(CONFIG_PATH);
+				long fileSize = Files.size(pathToLoad);
 				if (fileSize == 0) {
-					ShhhPlayerHealthIndicators.LOGGER.warn("Config file is empty. Restoring defaults.");
-					instance = new ShhhHealthConfig();
+					CustomizablePlayerHealthIndicator.LOGGER.warn("Config file is empty. Restoring defaults.");
+					instance = new CustomizableHealthConfig();
 					needsRewrite = true;
 				} else {
-					try (Reader reader = Files.newBufferedReader(CONFIG_PATH, StandardCharsets.UTF_8)) {
-						instance = GSON.fromJson(reader, ShhhHealthConfig.class);
+					try (Reader reader = Files.newBufferedReader(pathToLoad, StandardCharsets.UTF_8)) {
+						instance = GSON.fromJson(reader, CustomizableHealthConfig.class);
 					}
 					if (instance == null) {
-						ShhhPlayerHealthIndicators.LOGGER.warn("Config file contained null JSON. Restoring defaults.");
-						instance = new ShhhHealthConfig();
+						CustomizablePlayerHealthIndicator.LOGGER.warn("Config file contained null JSON. Restoring defaults.");
+						instance = new CustomizableHealthConfig();
 						needsRewrite = true;
 					}
 				}
 			} catch (JsonParseException e) {
-				ShhhPlayerHealthIndicators.LOGGER.warn("Config file has invalid JSON syntax. Recovering with defaults: {}", e.getMessage());
-				instance = new ShhhHealthConfig();
+				CustomizablePlayerHealthIndicator.LOGGER.warn("Config file has invalid JSON syntax. Recovering with defaults: {}", e.getMessage());
+				instance = new CustomizableHealthConfig();
 				needsRewrite = true;
 			} catch (Exception e) {
-				ShhhPlayerHealthIndicators.LOGGER.error("Failed to read config file. Using defaults.", e);
-				instance = new ShhhHealthConfig();
+				CustomizablePlayerHealthIndicator.LOGGER.error("Failed to read config file. Using defaults.", e);
+				instance = new CustomizableHealthConfig();
 				needsRewrite = true;
 			}
 		} else {
-			instance = new ShhhHealthConfig();
+			instance = new CustomizableHealthConfig();
 			needsRewrite = true;
 		}
 
@@ -102,14 +105,14 @@ public class ShhhHealthConfig {
 		instance.lastSavedScoreboardFallback = instance.scoreboardFallback;
 		instance.isInitialized = true;
 
-		if (needsRewrite) {
+		if (needsRewrite || pathToLoad == LEGACY_CONFIG_PATH) {
 			forceSave();
 		}
 	}
 
 	public static synchronized void save() {
 		if (instance == null) {
-			instance = new ShhhHealthConfig();
+			instance = new CustomizableHealthConfig();
 		}
 
 		sanitize(instance);
@@ -154,11 +157,11 @@ public class ShhhHealthConfig {
 			instance.lastSavedScoreboardFallback = instance.scoreboardFallback;
 			instance.isInitialized = true;
 		} catch (Exception e) {
-			ShhhPlayerHealthIndicators.LOGGER.error("Failed to write config file.", e);
+			CustomizablePlayerHealthIndicator.LOGGER.error("Failed to write config file.", e);
 		}
 	}
 
-	private static void sanitize(ShhhHealthConfig config) {
+	private static void sanitize(CustomizableHealthConfig config) {
 		if (config.preset == null) {
 			config.preset = HealthPreset.HEARTS;
 		}

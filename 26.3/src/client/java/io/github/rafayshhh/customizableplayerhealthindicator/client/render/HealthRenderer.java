@@ -1,10 +1,10 @@
-package io.github.rafayshhh.shhhplayerhealthindicators.client.render;
+package io.github.rafayshhh.customizableplayerhealthindicator.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.config.IndicatorPosition;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.config.ShhhHealthConfig;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.health.HealthComponentBuilder;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.health.HealthInfo;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.CustomizableHealthConfig;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.IndicatorPosition;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.health.HealthComponentBuilder;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.health.HealthInfo;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -19,7 +19,7 @@ public class HealthRenderer {
 	private static final float LINE_HEIGHT_OFFSET = 9.0f * 1.15f * 0.025f;
 
 	public static void render(AvatarRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-		ShhhHealthConfig config = ShhhHealthConfig.get();
+		CustomizableHealthConfig config = CustomizableHealthConfig.get();
 		if (!config.enabled) {
 			return;
 		}
@@ -39,7 +39,7 @@ public class HealthRenderer {
 		if (!(state instanceof HealthRenderStateAccessor accessor)) {
 			return;
 		}
-		HealthInfo info = accessor.shhh$getHealthInfo();
+		HealthInfo info = accessor.cphi$getHealthInfo();
 		if (info == null) {
 			return;
 		}

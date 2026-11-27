@@ -1,8 +1,8 @@
 {
 	"schemaVersion": 1,
-	"id": "shhh-player-health-indicators",
+	"id": "customizable-player-health-indicator",
 	"version": "${version}",
-	"name": "Shhh Player Health Indicators",
+	"name": "Customizable Player Health Indicator",
 	"description": "A modern, highly customizable client-side player health indicator mod for Minecraft with authentic textures, lifesteal support, client commands, and multiple presets.",
 	"authors": [
 		"RafayShhh"
@@ -13,19 +13,19 @@
 		"issues": "https://github.com/rafayshhh/shhh-player-health-indicators/issues"
 	},
 	"license": "MIT",
-	"icon": "assets/shhh-player-health-indicators/icon.png",
+	"icon": "assets/customizable-player-health-indicator/icon.png",
 	"environment": "client",
 	"entrypoints": {
 		"client": [
-			"io.github.rafayshhh.shhhplayerhealthindicators.client.ShhhPlayerHealthIndicatorsClient"
+			"io.github.rafayshhh.customizableplayerhealthindicator.client.CustomizablePlayerHealthIndicatorClient"
 		],
 		"modmenu": [
-			"io.github.rafayshhh.shhhplayerhealthindicators.client.integration.ModMenuIntegration"
+			"io.github.rafayshhh.customizableplayerhealthindicator.client.integration.ModMenuIntegration"
 		]
 	},
 	"mixins": [
 		{
-			"config": "shhh-player-health-indicators.client.mixins.json",
+			"config": "customizable-player-health-indicator.client.mixins.json",
 			"environment": "client"
 		}
 	],

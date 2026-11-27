@@ -1,6 +1,6 @@
 {
 	"required": true,
-	"package": "io.github.rafayshhh.shhhplayerhealthindicators.client.mixin",
+	"package": "io.github.rafayshhh.customizableplayerhealthindicator.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AvatarRenderStateMixin",

@@ -1,12 +1,12 @@
-package io.github.rafayshhh.shhhplayerhealthindicators;
+package io.github.rafayshhh.customizableplayerhealthindicator;
 
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class ShhhPlayerHealthIndicators {
-	public static final String MOD_ID = "shhh-player-health-indicators";
-	public static final String MOD_NAME = "Shhh Player Health Indicators";
+public class CustomizablePlayerHealthIndicator {
+	public static final String MOD_ID = "customizable-player-health-indicator";
+	public static final String MOD_NAME = "Customizable Player Health Indicator";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	public static Identifier id(String path) {

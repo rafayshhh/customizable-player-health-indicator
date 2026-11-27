@@ -10,4 +10,4 @@ pluginManagement {
 }
 
 // Should match your modid
-rootProject.name = 'shhh-player-health-indicators'
+rootProject.name = 'customizable-player-health-indicator'

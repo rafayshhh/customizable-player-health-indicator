@@ -1,7 +1,7 @@
-# Architecture & Design - Shhh Player Health Indicators (26.3)
+# Architecture & Design - Customizable Player Health Indicator (26.3)
 
 ## Overview
-**Shhh Player Health Indicators** is a lightweight, performance-critical client-side Fabric mod for Minecraft 26.3. It renders overhead health indicators (hearts, compact text, bar, and minimal numbers) above player models in 3D world space.
+**Customizable Player Health Indicator** is a lightweight, performance-critical client-side Fabric mod for Minecraft 26.3. It renders overhead health indicators (hearts, compact text, bar, and minimal numbers) above player models in 3D world space.
 
 ## Key Subsystems
 
@@ -49,20 +49,20 @@ In modern Minecraft (1.21.2+ / 26.3), rendering is split into two phases:
   - `\uE004`: Golden Apple Absorption Half Heart
   - `\uE005`–`\uE008`: Lifesteal Tiers 2–5 Hearts (Radiant Gold, Emerald Lime, Diamond Cyan, Ender Magenta)
   - `\uE009`–`\uE00B`: Hardcore Hearts & Container
-- **Font Integration (`assets/shhh-player-health-indicators/font/hearts.json` & `assets/minecraft/font/default.json`)**:
+- **Font Integration (`assets/customizable-player-health-indicator/font/hearts.json` & `assets/minecraft/font/default.json`)**:
   - Registered via Minecraft's official bitmap font provider with `height: 9, ascent: 7`.
   - Seamlessly integrates into `submitNameTag`: respects billboard rotation, lighting, sneaking opacity, distance scaling, and automatic text background box padding with zero extra draw calls.
 - **Heart Texture Styles**: Configurable via settings (`Vanilla (Textured)`, `Hardcore (Textured)`, `Unicode (❤)`).
 
-### 5. In-Game Settings UI (`ShhhHealthConfigScreen`)
+### 5. In-Game Settings UI (`CustomizableHealthConfigScreen`)
 - **Responsive 2-Column Layout**: Built using vanilla Minecraft's `HeaderAndFooterLayout` with two 150px vertical `LinearLayout` columns enclosed in a horizontal container, matching Minecraft's native options menus.
 - **Zero Screen Overflow**: Reduces logical dialog height from 300px+ down to ~176px, guaranteeing all 10 configuration buttons and the Done button remain completely visible across all GUI scales (Scale 1–6) and screen resolutions.
 - **Components**: Standard 150px toggle buttons with `CommonComponents.optionStatus`, 150px `AbstractSliderButton` for distance (8m to 64m), cycle buttons for presets, positions, and heart texture styles, and a 200px Done button in the footer.
 - **ModMenu Integration**: Seamlessly launched from the Mod Menu mod list via `ModMenuIntegration`.
 
-### 6. Client Commands Architecture (`ShhhPlayerHealthIndicatorsClient`)
+### 6. Client Commands Architecture (`CustomizablePlayerHealthIndicatorClient`)
 - Registered client-side via Fabric API v2 `ClientCommandRegistrationCallback` and `ClientCommands`.
-- Primary command: `/healthindicators`, with aliases `/phi` and `/shhhhealth`.
+- Primary command: `/healthindicators`, with aliases `/phi` and `/customhealth`.
 - Subcommands:
   - (root) / `config`: Schedules safe main-thread UI invocation via `client.schedule(() -> client.gui.setScreen(...))`.
   - `toggle`: Flips enabled status with localized system feedback.
@@ -76,7 +76,7 @@ In modern Minecraft (1.21.2+ / 26.3), rendering is split into two phases:
 
 ### 8. Streamlined Keybindings & Chat Guards
 - **Toggle Indicators**: Default key `F12` (turns indicators ON or OFF with actionbar/chat feedback).
-- **Open Settings**: Default key `0` (opens `ShhhHealthConfigScreen`).
+- **Open Settings**: Default key `0` (opens `CustomizableHealthConfigScreen`).
 - **Chat & Screen Guard**: All keybind click handlers verify `client.gui.screen() == null` before consuming clicks, preventing accidental screen opens when typing in chat, searching creative tabs, or naming anvils.
 
 ### 9. SpongePowered Mixin Class Loading Isolation

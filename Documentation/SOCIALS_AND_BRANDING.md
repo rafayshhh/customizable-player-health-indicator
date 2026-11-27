@@ -1,22 +1,22 @@
-# Socials & Branding - Shhh Player Health Indicators
+# Socials & Branding - Customizable Player Health Indicator
 
 ## Social Media Announcement Template
 
 ### Twitter / X & Threads
 ```text
-Introducing Shhh Player Health Indicators for Minecraft Fabric 26.3! 🍎💛
+Introducing Customizable Player Health Indicator for Minecraft Fabric 26.3! 🍎💛
 
 ✨ Classic Hearts, Compact, Bar & Numeric presets
 ✨ Golden Apple & God Apple absorption hearts
 ✨ Works on both private & public servers
 ✨ Clean in-game settings & keybinds (F12 / 0)
 
-Download now: https://github.com/rafayshhh/shhh-player-health-indicators
+Download now: https://github.com/rafayshhh/customizable-player-health-indicator
 ```
 
 ### Discord Release Post
 ```markdown
-**Shhh Player Health Indicators v1.0.0 is now available!**
+**Customizable Player Health Indicator v1.0.0 is now available!**
 
 An upgraded, client-side health indicator mod built for Minecraft 26.3 on Fabric.
 
@@ -27,5 +27,5 @@ An upgraded, client-side health indicator mod built for Minecraft 26.3 on Fabric
 - ⚙️ Native In-game Settings Menu (ModMenu compatible)
 - ⌨️ Streamlined Keybinds: `F12` to toggle, `0` for settings
 
-**Repository**: https://github.com/rafayshhh/shhh-player-health-indicators
+**Repository**: https://github.com/rafayshhh/customizable-player-health-indicator
 ```

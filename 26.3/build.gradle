@@ -14,7 +14,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"shhh-player-health-indicators" {
+		"customizable-player-health-indicator" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}

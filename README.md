@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="Assets/icon.png" alt="Shhh Player Health Indicators Icon" width="128" height="128" />
+<img src="Assets/icon.png" alt="Customizable Player Health Indicator Icon" width="128" height="128" />
 
-# Shhh Player Health Indicators
+# Customizable Player Health Indicator
 
-**A modern, client-side Fabric mod for Minecraft 26.3 featuring authentic pixel-art heart textures, full Lifesteal SMP support, Golden Apple absorption, 5 visual presets, and an in-game settings menu.**
+**A modern, client-side Fabric mod for Minecraft 26.3 featuring authentic pixel-art heart textures, full Lifesteal SMP support, Golden Apple absorption, 5 visual presets, client commands, and an in-game settings menu.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat-square&logo=github)](https://github.com/rafayshhh/shhh-player-health-indicators)
@@ -53,7 +53,7 @@
   - **Above Name Tag** *(Default)*: Cleanly stacked above the player's nametag.
   - **Below Name Tag**: Positioned between the player's head and their nametag.
 - **In-Game Settings Screen**:
-  - Native UI built with vanilla Minecraft layout components (matching the design of **Shhh Brightness Toggle**).
+  - Native UI built with vanilla Minecraft layout components (balanced 2-column layout).
   - Fully compatible with **ModMenu**.
 - **Stealth Friendly**:
   - Automatically hides indicators when players are sneaking (can be toggled in settings).
@@ -65,32 +65,32 @@
 ## ⌨️ Controls & Client Commands
 
 ### Keybindings
-Keybindings can be rebound in **Options → Controls → Key Binds → Shhh Player Health Indicators**:
+Keybindings can be rebound in **Options → Controls → Key Binds → Customizable Player Health Indicator**:
 
 | Action | Default Key | Category | What it does |
 | :--- | :---: | :--- | :--- |
-| **Toggle Health Indicators** | <kbd>F12</kbd> | Shhh Player Health Indicators | Quickly turns health indicators ON or OFF |
-| **Open Settings Screen** | <kbd>0</kbd> | Shhh Player Health Indicators | Opens the in-game configuration menu |
+| **Toggle Health Indicators** | <kbd>F12</kbd> | Customizable Player Health Indicator | Quickly turns health indicators ON or OFF |
+| **Open Settings Screen** | <kbd>0</kbd> | Customizable Player Health Indicator | Opens the in-game configuration menu |
 
 > [!NOTE]
 > Keybindings include built-in screen guards (`client.gui.screen() == null`), so pressing `0` while typing in chat, search bars, creative inventory, signs, or containers will never accidentally open the settings screen.
 
 ### Client Commands
-Commands run 100% locally on your client (no server plugins or OP permissions required). Supported aliases: `/healthindicators`, `/phi`, `/shhhhealth`:
+Commands run 100% locally on your client (no server plugins or OP permissions required). Supported aliases: `/cphi`, `/healthindicators`, `/phi`, `/customhealth`:
 
 | Command | Description |
 | :--- | :--- |
-| `/phi` or `/healthindicators` | Opens the settings screen directly from chat |
-| `/phi toggle` | Fast toggle health indicators ON or OFF |
-| `/phi config` | Opens the configuration menu |
-| `/phi preset <hearts\|compact\|bar\|numeric\|lifesteal>` | Instantly switch indicator preset |
-| `/phi help` | Displays in-game command help |
+| `/cphi` or `/phi` | Opens the settings screen directly from chat |
+| `/cphi toggle` | Fast toggle health indicators ON or OFF |
+| `/cphi config` | Opens the configuration menu |
+| `/cphi preset <hearts\|compact\|bar\|numeric\|lifesteal>` | Instantly switch indicator preset |
+| `/cphi help` | Displays in-game command help |
 
 ---
 
 ## ⚙️ In-Game Configuration
 
-Access the configuration menu by pressing **`0`**, typing **`/phi`**, or via **Mod Menu**. The menu features a balanced, responsive **2-column layout** that fits comfortably on all screen resolutions and GUI scales without vertical clipping:
+Access the configuration menu by pressing **`0`**, typing **`/cphi`**, or via **Mod Menu**. The menu features a balanced, responsive **2-column layout** that fits comfortably on all screen resolutions and GUI scales without vertical clipping:
 
 | Left Column | Right Column |
 | :--- | :--- |
@@ -100,14 +100,14 @@ Access the configuration menu by pressing **`0`**, typing **`/phi`**, or via **M
 | **Heart Texture**: Cycle `Vanilla (Textured)`, `Hardcore`, `Unicode` | **Dynamic Color Grading**: Smooth status coloring by remaining health |
 | **Absorption Hearts**: Toggle Golden Apple absorption visibility | **Scoreboard Fallback**: Throttled objective resolution for public servers |
 
-Settings are automatically persisted to `.minecraft/config/shhh-player-health-indicators.json` with self-healing corruption recovery.
+Settings are automatically persisted to `.minecraft/config/customizable-player-health-indicator.json` with self-healing corruption recovery and seamless backward-compatibility migration.
 
 ---
 
 ## 📂 Repository Structure
 
 ```text
-Shhh Player Health Indicators/
+Customizable Player Health Indicator/
 ├── 26.3/                     # Minecraft 26.3 Fabric mod project (Java 25)
 │   ├── src/                  # Client source code, mixins, and resources
 │   │   ├── client/           # Client-side renderers, GUI screens, and health tracker

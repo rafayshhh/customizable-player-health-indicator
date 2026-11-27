@@ -1,10 +1,10 @@
 # CurseForge Project Metadata & Setup Guide
 
-- **Project Name**: Shhh Player Health Indicators
+- **Project Name**: Customizable Player Health Indicator
 - **Category**: Cosmetic, Utility, PvP
 - **Mod Loader**: Fabric
 - **Minecraft Version**: 26.3
-- **Primary Website**: https://github.com/rafayshhh/shhh-player-health-indicators
+- **Primary Website**: https://github.com/rafayshhh/customizable-player-health-indicator
 
 ---
 
@@ -16,7 +16,7 @@ Overhead player health indicators with authentic heart textures, Lifesteal SMP &
 ## Description (HTML / Rich Text for CurseForge)
 
 ```html
-<h1>Shhh Player Health Indicators</h1>
+<h1>Customizable Player Health Indicator</h1>
 <p><strong>A modern, customizable client-side Fabric mod that displays overhead player health indicators with Golden Apple absorption support, multiple visual presets, and public server compatibility.</strong></p>
 
 <hr/>

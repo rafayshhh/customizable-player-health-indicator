@@ -6,7 +6,7 @@
     },
     {
       "type": "bitmap",
-      "file": "shhh-player-health-indicators:font/hearts.png",
+      "file": "customizable-player-health-indicator:font/hearts.png",
       "ascent": 7,
       "height": 9,
       "chars": [

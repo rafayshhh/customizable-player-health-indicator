@@ -1,11 +1,11 @@
-package io.github.rafayshhh.shhhplayerhealthindicators.client.mixin;
+package io.github.rafayshhh.customizableplayerhealthindicator.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.config.ShhhHealthConfig;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.health.HealthInfo;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.health.HealthTracker;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.render.HealthRenderStateAccessor;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.render.HealthRenderer;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.CustomizableHealthConfig;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.health.HealthInfo;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.health.HealthTracker;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.render.HealthRenderStateAccessor;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.render.HealthRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -29,11 +29,11 @@ public class AvatarRendererMixin {
 		require = 0
 	)
 	private void onExtractRenderState(Avatar entity, AvatarRenderState state, float tickDelta, CallbackInfo ci) {
-		if (ShhhHealthConfig.get().enabled) {
+		if (CustomizableHealthConfig.get().enabled) {
 			HealthInfo info = HealthTracker.extract(entity);
-			((HealthRenderStateAccessor) state).shhh$setHealthInfo(info);
+			((HealthRenderStateAccessor) state).cphi$setHealthInfo(info);
 		} else {
-			((HealthRenderStateAccessor) state).shhh$setHealthInfo(null);
+			((HealthRenderStateAccessor) state).cphi$setHealthInfo(null);
 		}
 	}
 

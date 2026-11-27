@@ -1,6 +1,6 @@
-package io.github.rafayshhh.shhhplayerhealthindicators.client.health;
+package io.github.rafayshhh.customizableplayerhealthindicator.client.health;
 
-import io.github.rafayshhh.shhhplayerhealthindicators.client.config.ShhhHealthConfig;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.CustomizableHealthConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.scores.DisplaySlot;
@@ -39,7 +39,7 @@ public class HealthTracker {
 
 		// Check if entity is the local client player in third-person view
 		if (mc.player != null && entity.getId() == mc.player.getId()) {
-			if (!ShhhHealthConfig.get().showSelf) {
+			if (!CustomizableHealthConfig.get().showSelf) {
 				return null;
 			}
 			float health = mc.player.getHealth();
@@ -60,7 +60,7 @@ public class HealthTracker {
 		float absorption = entity.getAbsorptionAmount();
 
 		// Fallback for public/Lifesteal servers: check belowName, tab list, or custom objectives
-		if (ShhhHealthConfig.get().scoreboardFallback && mc.level != null) {
+		if (CustomizableHealthConfig.get().scoreboardFallback && mc.level != null) {
 			Float scoreboardHealth = getScoreboardHealth(mc.level.getScoreboard(), entity);
 			if (scoreboardHealth != null && scoreboardHealth > 0.0f) {
 				// Use scoreboard health if raw entity health is masked, default 20.0f, or higher

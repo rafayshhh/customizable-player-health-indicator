@@ -1,8 +1,8 @@
-package io.github.rafayshhh.shhhplayerhealthindicators.client.health;
+package io.github.rafayshhh.customizableplayerhealthindicator.client.health;
 
-import io.github.rafayshhh.shhhplayerhealthindicators.client.config.HealthPreset;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.config.HeartTextureStyle;
-import io.github.rafayshhh.shhhplayerhealthindicators.client.config.ShhhHealthConfig;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.HealthPreset;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.HeartTextureStyle;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.CustomizableHealthConfig;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
@@ -19,7 +19,7 @@ import java.util.Locale;
  */
 public class HealthComponentBuilder {
 	// Custom Font linking to 9x9 pixel-art heart sprites in textures/font/hearts.png
-	public static final Identifier HEARTS_FONT_ID = Identifier.fromNamespaceAndPath("shhh-player-health-indicators", "hearts");
+	public static final Identifier HEARTS_FONT_ID = Identifier.fromNamespaceAndPath("customizable-player-health-indicator", "hearts");
 	public static final FontDescription.Resource HEARTS_FONT = new FontDescription.Resource(HEARTS_FONT_ID);
 	public static final Style HEART_STYLE = Style.EMPTY.withFont(HEARTS_FONT);
 
@@ -59,7 +59,7 @@ public class HealthComponentBuilder {
 	public static final TextColor TIER_4 = TextColor.fromRgb(0x00FFFF); // Diamond Aqua (61-80 HP)
 	public static final TextColor TIER_5 = TextColor.fromRgb(0xFF55FF); // Ender Magenta (81-100+ HP)
 
-	public static Component build(HealthInfo info, HealthPreset preset, ShhhHealthConfig config) {
+	public static Component build(HealthInfo info, HealthPreset preset, CustomizableHealthConfig config) {
 		if (info == null) {
 			return Component.empty();
 		}
@@ -78,7 +78,7 @@ public class HealthComponentBuilder {
 	 * Standard health (<= 12 hearts): Displays authentic 9x9 pixel-art textured hearts.
 	 * High health (> 12 hearts, Lifesteal): Displays RPG Tiered Hearts with tier textures.
 	 */
-	private static Component buildHearts(HealthInfo info, ShhhHealthConfig config) {
+	private static Component buildHearts(HealthInfo info, CustomizableHealthConfig config) {
 		MutableComponent root = Component.empty();
 
 		float health = info.health();
@@ -193,7 +193,7 @@ public class HealthComponentBuilder {
 	 * Preset 2: Compact
 	 * Example: "[Heart Sprite] 34/40 HP (+4.0 [Gold Heart Sprite])"
 	 */
-	private static Component buildCompact(HealthInfo info, ShhhHealthConfig config) {
+	private static Component buildCompact(HealthInfo info, CustomizableHealthConfig config) {
 		MutableComponent root = Component.empty();
 		TextColor hpColor = getHealthColor(info.percentage(), config.colorGrading);
 
@@ -216,7 +216,7 @@ public class HealthComponentBuilder {
 	 * Preset 3: Health Bar
 	 * Example: "[Heart Sprite] [██████████] 34/40 (+4.0 [Gold Heart Sprite])"
 	 */
-	private static Component buildBar(HealthInfo info, ShhhHealthConfig config) {
+	private static Component buildBar(HealthInfo info, CustomizableHealthConfig config) {
 		MutableComponent root = Component.empty();
 		TextColor hpColor = getHealthColor(info.percentage(), config.colorGrading);
 
@@ -259,7 +259,7 @@ public class HealthComponentBuilder {
 	 * Preset 4: Minimal Numeric
 	 * Example: "[Heart Sprite] 34.0 / 40.0 HP (+4.0 [Gold Heart Sprite])"
 	 */
-	private static Component buildNumeric(HealthInfo info, ShhhHealthConfig config) {
+	private static Component buildNumeric(HealthInfo info, CustomizableHealthConfig config) {
 		MutableComponent root = Component.empty();
 		TextColor hpColor = getHealthColor(info.percentage(), config.colorGrading);
 
@@ -281,7 +281,7 @@ public class HealthComponentBuilder {
 	 * Preset 5: Lifesteal
 	 * Example: "[Heart Sprite] 17/20 Hearts  34/40 HP (+4.0 [Gold Heart Sprite])"
 	 */
-	private static Component buildLifesteal(HealthInfo info, ShhhHealthConfig config) {
+	private static Component buildLifesteal(HealthInfo info, CustomizableHealthConfig config) {
 		MutableComponent root = Component.empty();
 		TextColor hpColor = getHealthColor(info.percentage(), config.colorGrading);
 
@@ -307,7 +307,7 @@ public class HealthComponentBuilder {
 		return root;
 	}
 
-	public static Component getHeartIcon(ShhhHealthConfig config, TextColor unicodeColor) {
+	public static Component getHeartIcon(CustomizableHealthConfig config, TextColor unicodeColor) {
 		if (config.heartTexture == HeartTextureStyle.UNICODE) {
 			return Component.literal("❤").withStyle(Style.EMPTY.withColor(unicodeColor));
 		}
@@ -315,7 +315,7 @@ public class HealthComponentBuilder {
 		return Component.literal(glyph).withStyle(HEART_STYLE);
 	}
 
-	public static Component getAbsorptionIcon(ShhhHealthConfig config) {
+	public static Component getAbsorptionIcon(CustomizableHealthConfig config) {
 		if (config.heartTexture == HeartTextureStyle.UNICODE) {
 			return Component.literal("💛").withStyle(Style.EMPTY.withColor(COLOR_ABSORPTION));
 		}
