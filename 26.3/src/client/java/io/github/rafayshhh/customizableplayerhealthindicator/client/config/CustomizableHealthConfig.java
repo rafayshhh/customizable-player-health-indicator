@@ -18,8 +18,21 @@ import java.nio.file.Path;
  */
 public class CustomizableHealthConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("customizable-player-health-indicator.json");
-	private static final Path LEGACY_CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("shhh-player-health-indicators.json");
+	private static Path resolveConfigDir() {
+		try {
+			if (FabricLoader.getInstance() != null) {
+				Path dir = FabricLoader.getInstance().getConfigDir();
+				if (dir != null) {
+					return dir;
+				}
+			}
+		} catch (Throwable ignored) {
+		}
+		return Path.of("config");
+	}
+
+	private static final Path CONFIG_PATH = resolveConfigDir().resolve("customizable-player-health-indicator.json");
+	private static final Path LEGACY_CONFIG_PATH = resolveConfigDir().resolve("shhh-player-health-indicators.json");
 
 	private static CustomizableHealthConfig instance;
 
@@ -32,6 +45,7 @@ public class CustomizableHealthConfig {
 	public boolean showSelf = false;
 	public boolean hideWhenSneaking = true;
 	public float maxDistance = 32.0f;
+	public int maxHeartRows = 3;
 	public boolean colorGrading = true;
 	public boolean scoreboardFallback = true;
 
@@ -44,6 +58,7 @@ public class CustomizableHealthConfig {
 	private transient boolean lastSavedShowSelf = false;
 	private transient boolean lastSavedHideWhenSneaking = true;
 	private transient float lastSavedMaxDistance = 32.0f;
+	private transient int lastSavedMaxHeartRows = 3;
 	private transient boolean lastSavedColorGrading = true;
 	private transient boolean lastSavedScoreboardFallback = true;
 	private transient boolean isInitialized = false;
@@ -101,6 +116,7 @@ public class CustomizableHealthConfig {
 		instance.lastSavedShowSelf = instance.showSelf;
 		instance.lastSavedHideWhenSneaking = instance.hideWhenSneaking;
 		instance.lastSavedMaxDistance = instance.maxDistance;
+		instance.lastSavedMaxHeartRows = instance.maxHeartRows;
 		instance.lastSavedColorGrading = instance.colorGrading;
 		instance.lastSavedScoreboardFallback = instance.scoreboardFallback;
 		instance.isInitialized = true;
@@ -126,6 +142,7 @@ public class CustomizableHealthConfig {
 			&& instance.showSelf == instance.lastSavedShowSelf
 			&& instance.hideWhenSneaking == instance.lastSavedHideWhenSneaking
 			&& Math.abs(instance.maxDistance - instance.lastSavedMaxDistance) < 0.01f
+			&& instance.maxHeartRows == instance.lastSavedMaxHeartRows
 			&& instance.colorGrading == instance.lastSavedColorGrading
 			&& instance.scoreboardFallback == instance.lastSavedScoreboardFallback) {
 			return;
@@ -153,6 +170,7 @@ public class CustomizableHealthConfig {
 			instance.lastSavedShowSelf = instance.showSelf;
 			instance.lastSavedHideWhenSneaking = instance.hideWhenSneaking;
 			instance.lastSavedMaxDistance = instance.maxDistance;
+			instance.lastSavedMaxHeartRows = instance.maxHeartRows;
 			instance.lastSavedColorGrading = instance.colorGrading;
 			instance.lastSavedScoreboardFallback = instance.scoreboardFallback;
 			instance.isInitialized = true;
@@ -172,5 +190,6 @@ public class CustomizableHealthConfig {
 			config.heartTexture = HeartTextureStyle.VANILLA;
 		}
 		config.maxDistance = Math.clamp(config.maxDistance, 8.0f, 64.0f);
+		config.maxHeartRows = Math.clamp(config.maxHeartRows, 1, 5);
 	}
 }

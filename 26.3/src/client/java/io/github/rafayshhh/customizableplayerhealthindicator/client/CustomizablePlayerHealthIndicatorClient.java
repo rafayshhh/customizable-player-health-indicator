@@ -323,6 +323,23 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 								})
 						)
 				)
+				.then(
+					ClientCommands.literal("maxrows")
+						.then(
+							ClientCommands.argument("rows", IntegerArgumentType.integer(1, 5))
+								.executes(context -> {
+									int rows = IntegerArgumentType.getInteger(context, "rows");
+									CustomizableHealthConfig config = CustomizableHealthConfig.get();
+									config.maxHeartRows = rows;
+									CustomizableHealthConfig.save();
+									context.getSource().sendFeedback(
+										Component.translatable("customizable-player-health-indicator.command.max_rows_changed", rows)
+											.withStyle(ChatFormatting.GREEN)
+									);
+									return 1;
+								})
+						)
+				)
 				.then(createToggleSubcommand("absorption", "customizable-player-health-indicator.command.absorption_status",
 					config -> config.showAbsorption = !config.showAbsorption,
 					(config, val) -> config.showAbsorption = val,
@@ -362,6 +379,7 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 							config.showSelf = false;
 							config.hideWhenSneaking = true;
 							config.maxDistance = 32.0f;
+							config.maxHeartRows = 3;
 							config.colorGrading = true;
 							config.scoreboardFallback = true;
 							CustomizableHealthConfig.save();
@@ -391,6 +409,7 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 		source.sendFeedback(Component.literal(" - Position: ").withStyle(ChatFormatting.GRAY).append(config.position.getDisplayName().copy().withStyle(ChatFormatting.YELLOW)));
 		source.sendFeedback(Component.literal(" - Texture: ").withStyle(ChatFormatting.GRAY).append(config.heartTexture.getDisplayName().copy().withStyle(ChatFormatting.YELLOW)));
 		source.sendFeedback(Component.literal(" - Distance: ").withStyle(ChatFormatting.GRAY).append(Component.literal(Math.round(config.maxDistance) + "m").withStyle(ChatFormatting.YELLOW)));
+		source.sendFeedback(Component.literal(" - Max Heart Rows: ").withStyle(ChatFormatting.GRAY).append(Component.literal(String.valueOf(config.maxHeartRows)).withStyle(ChatFormatting.YELLOW)));
 		source.sendFeedback(Component.literal(" - Absorption: ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.showAbsorption)));
 		source.sendFeedback(Component.literal(" - Hide Sneaking: ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.hideWhenSneaking)));
 		source.sendFeedback(Component.literal(" - Show Self (F5): ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.showSelf)));
@@ -406,6 +425,7 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 		addHelpLine(source, "/" + commandName + " position <above|below>", "Set position above or below nametag");
 		addHelpLine(source, "/" + commandName + " texture <vanilla|hardcore|unicode>", "Set heart texture style");
 		addHelpLine(source, "/" + commandName + " distance <8-64>", "Set max render distance in blocks");
+		addHelpLine(source, "/" + commandName + " maxrows <1-5>", "Set max stacked heart rows (1-5)");
 		addHelpLine(source, "/" + commandName + " absorption [on|off]", "Toggle golden apple absorption");
 		addHelpLine(source, "/" + commandName + " sneaking [on|off]", "Toggle hide when sneaking");
 		addHelpLine(source, "/" + commandName + " self [on|off]", "Toggle show self in third-person");

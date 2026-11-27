@@ -11,6 +11,8 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+
 /**
  * Renders the player health indicator in 3D world space using native billboarded submitNameTag.
  */
@@ -44,16 +46,14 @@ public class HealthRenderer {
 			return;
 		}
 
-		Component healthText = HealthComponentBuilder.build(info, config.preset, config);
-		if (healthText.getString().isEmpty()) {
+		List<Component> rows = HealthComponentBuilder.buildRows(info, config.preset, config);
+		if (rows.isEmpty()) {
 			return;
 		}
 
 		Vec3 attachment = state.nameTagAttachment != null 
 			? state.nameTagAttachment 
 			: new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0);
-
-		poseStack.pushPose();
 
 		int yOffset = state.showExtraEars ? -10 : 0;
 
@@ -67,20 +67,30 @@ public class HealthRenderer {
 			}
 		}
 
-		if (extraY != 0.0f) {
-			poseStack.translate(0.0f, extraY, 0.0f);
+		for (int i = 0; i < rows.size(); i++) {
+			Component rowText = rows.get(i);
+			if (rowText.getString().isEmpty()) {
+				continue;
+			}
+
+			poseStack.pushPose();
+
+			float rowY = extraY + (config.position == IndicatorPosition.ABOVE_NAME ? i : -i) * LINE_HEIGHT_OFFSET;
+			if (rowY != 0.0f) {
+				poseStack.translate(0.0f, rowY, 0.0f);
+			}
+
+			submitNodeCollector.submitNameTag(
+				poseStack,
+				attachment,
+				yOffset,
+				rowText,
+				!state.isDiscrete,
+				state.lightCoords,
+				cameraRenderState
+			);
+
+			poseStack.popPose();
 		}
-
-		submitNodeCollector.submitNameTag(
-			poseStack,
-			attachment,
-			yOffset,
-			healthText,
-			!state.isDiscrete,
-			state.lightCoords,
-			cameraRenderState
-		);
-
-		poseStack.popPose();
 	}
 }

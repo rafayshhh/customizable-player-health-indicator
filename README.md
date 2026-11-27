@@ -13,7 +13,11 @@
 
 <br/>
 
-*Track opponent and teammate health cleanly with authentic vanilla heart textures, absorption shields, Lifesteal tiered hearts, and zero HUD clutter.*
+*Track opponent and teammate health cleanly with authentic vanilla heart textures, absorption shields, stacked multi-row hearts, Lifesteal SMP support, and zero HUD clutter.*
+
+<br/>
+
+<img src="Assets/Showcase_Presets.jpg" alt="Customizable Player Health Indicator Presets Showcase" width="100%" />
 
 </div>
 
@@ -37,8 +41,13 @@
   - **Unclamped Health Engine**: Accurately tracks high-capacity health pools (30, 40, 60, 100+ HP / 15–50+ hearts).
   - **Adaptive Max-Health Memory Cache**: Remembers players' true max health throughout combat so damaged players maintain accurate health bars and percentages (e.g. `24/40` = 60%) instead of shrinking to `24/24` (100%).
   - **Multi-Slot Scoreboard Fallback**: Automatically discovers health across `DisplaySlot.BELOW_NAME`, `DisplaySlot.LIST` (player tab list), and custom server objectives (`health`, `hp`, `hearts`, `lifesteal`).
+
+<div align="center">
+  <img src="Assets/Lifesteal_SMP_Support.jpg" alt="Lifesteal SMP Support" width="100%" />
+</div>
+
 - **5 High-Contrast Visual Presets**:
-  - **Classic Hearts** *(Default)*: Full red hearts, coral half hearts, empty containers, and golden absorption hearts. On Lifesteal servers with > 12 containers, seamlessly switches to **RPG Tiered Hearts** (`x2 ❤❤❤❤❤❤❤❤❤❤ 34/40`) with 5 radiant tier colors (Red, Gold, Lime, Cyan, Magenta).
+  - **Classic Hearts** *(Default)*: Full red hearts, coral half hearts, empty containers, and golden absorption hearts. When health or absorption exceeds 10 hearts, it smoothly wraps into **stacked multi-row hearts** (10 hearts per row) directly overhead, exactly matching vanilla Minecraft.
   - **Compact**: High-contrast modern PvP HUD with bold dynamic status color on current HP, dark slate `/` divider, silver max HP, and brilliant gold absorption (`❤ 34/40 HP (+4.0 💛)`).
   - **Health Bar**: Seamless, solid 10-segment bar with deep charcoal background blocks and gold absorption extensions (`[██████████] 34/40 (+4.0 💛)`).
   - **Minimal Numeric**: Clean tactical tournament badge (`❤ 34.0 / 40.0 HP (+4.0)`).
@@ -63,6 +72,10 @@
 ---
 
 ## ⌨️ Controls & Client Commands
+
+<div align="center">
+  <img src="Assets/Keybindings_Controls.jpg" alt="Controls & Keybindings" width="100%" />
+</div>
 
 ### Keybindings
 Keybindings can be rebound in **Options → Controls → Key Binds → Customizable Player Health Indicator**:
@@ -99,6 +112,10 @@ Commands run 100% locally on your client (no server plugins or OP permissions re
 ---
 
 ## ⚙️ In-Game Configuration
+
+<div align="center">
+  <img src="Assets/Settings_Menu.jpg" alt="In-Game Settings Menu" width="100%" />
+</div>
 
 Access the configuration menu by pressing **`0`**, typing **`/cphi`**, or via **Mod Menu**. The menu features a balanced, responsive **2-column layout** that fits comfortably on all screen resolutions and GUI scales without vertical clipping:
 
