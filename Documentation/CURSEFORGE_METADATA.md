@@ -19,14 +19,25 @@ Everything you need to publish **Customizable Player Health Indicator** on Curse
 
 ---
 
-## 🖼️ Media & Gallery (Upload These 4 Images)
+## Media & Gallery Descriptions
 
-Upload the assets located in the project's `Assets/` directory:
+When uploading screenshots to the CurseForge or Modrinth gallery, use these titles and descriptions:
 
-1. **`Assets/Showcase_Presets.jpg`** *(Recommended as Main Project Avatar / Feature Image)*
-2. **`Assets/Settings_Menu.jpg`** *(Settings Menu Showcase)*
-3. **`Assets/Lifesteal_SMP_Support.jpg`** *(Lifesteal SMP & Stacked Hearts Showcase)*
-4. **`Assets/Keybindings_Controls.jpg`** *(Controls & Keybindings Showcase)*
+### 1. Showcase_Presets.jpg (Featured Image / Avatar)
+- **Title**: Visual Presets Overview
+- **Short Summary / Caption**: Comparison of all 5 built-in health indicator presets: Classic Hearts, Compact, Health Bar, Minimal Numeric, and Lifesteal.
+
+### 2. Settings_Menu.jpg
+- **Title**: In-Game Settings Screen
+- **Short Summary / Caption**: Responsive 2-column configuration menu supporting presets, positions, textures, absorption shields, render distance, and server fallbacks.
+
+### 3. Lifesteal_SMP_Support.jpg
+- **Title**: Lifesteal SMP Support and Multi-Row Hearts
+- **Short Summary / Caption**: Support for high-health Lifesteal players with unclamped health pools, stacked 10-heart rows, and dynamic absorption tracking.
+
+### 4. Keybindings_Controls.jpg
+- **Title**: Controls and Keybindings
+- **Short Summary / Caption**: Customizable keybindings for quick toggle (F12) and opening the settings menu (0), alongside full client chat commands.
 
 ---
 
