@@ -11,8 +11,8 @@ Everything you need to publish **Customizable Player Health Indicator** on Curse
   ```text
   Overhead player health indicators with authentic vanilla HUD heart textures, stacked multi-rows, Golden Apple absorption, Lifesteal SMP support, and customizable presets.
   ```
-- **Primary Category**: `Cosmetic`
-- **Secondary Categories**: `Utility`, `PvP`
+- **Primary Category**: `Map and Information` (or `Information`)
+- **Secondary Categories**: `Cosmetic`, `Utility`
 - **License**: `MIT`
 - **Source Repository**: `https://github.com/rafayshhh/customizable-player-health-indicator`
 - **Issue Tracker**: `https://github.com/rafayshhh/customizable-player-health-indicator/issues`
