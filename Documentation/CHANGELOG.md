@@ -1,8 +1,36 @@
 # Changelog
 
-All notable changes to the "Customizable Player Health Indicator" project will be documented in this file.
+All notable changes to the "Customizable Player Health Indicator" project are documented in this file.
 
-## [1.3.0] - Client Commands, Responsive 2-Column UI & Render Performance Optimizations
+## [1.0.0] - Initial Public Release (Minecraft 26.3 Snapshot)
+
+### Highlights:
+- **Stacked Multi-Row Hearts (10 Hearts Per Row)**:
+  - Red hearts and absorption shields dynamically stack into rows of 10 overhead directly above/below the player's name tag.
+  - Partial rows (e.g. 2 golden absorption hearts) align directly with the left side of the row below (Heart 1 above Heart 1, Heart 2 above Heart 2) using a dedicated 9px invisible font spacer (`\uE00F`), eliminating centered float and tier multiplier text.
+  - Configurable `maxHeartRows` setting (1 to 5, default: 3).
+- **Authentic 9x9 Pixel-Art Heart Sprites**:
+  - Replaces flat unicode glyphs with authentic vanilla Minecraft HUD heart sprites extracted directly from vanilla assets.
+  - Custom font resource integration (`customizable-player-health-indicator:hearts`) for billboarded text tags.
+  - Support for `Vanilla (Textured)`, `Hardcore (Textured)`, and `Unicode (❤)` texture styles.
+- **5 High-Contrast Visual Presets**:
+  - `Classic Hearts` (Default): Authentic red hearts, half hearts, empty containers, and golden absorption hearts with multi-row stacking.
+  - `Compact`: Minimalist PvP HUD with dynamic health percentage coloring and absorption badge (`❤ 34/40 HP (+4.0 💛)`).
+  - `Health Bar`: Solid 10-segment HUD bar with absorption extensions (`[██████████] 34/40 (+4.0 💛)`).
+  - `Minimal Numeric`: Tournament badge (`❤ 34.0 / 40.0 HP (+4.0)`).
+  - `Lifesteal`: Dual Heart + HP display tailored for Lifesteal SMP communication (`❤ 17/20 Hearts  34/40 HP (+4.0 💛)`).
+- **Lifesteal SMP Support & Unclamped Health**:
+  - Unclamped health calculations supporting large health pools (40, 60, 100+ HP).
+  - Thread-safe adaptive max-health memory cache (`MAX_HEALTH_CACHE`) preventing health bar shrinkage during PvP combat.
+  - Throttled scoreboard fallback (`DisplaySlot.BELOW_NAME`, `DisplaySlot.LIST`, custom objectives).
+- **Golden Apple & Enchanted Golden Apple Support**:
+  - Full absorption tracking: +4.0 HP (2 golden hearts) for regular Golden Apples; +16.0 HP (8 golden hearts) for Enchanted Golden Apples.
+- **In-Game Settings Screen & Mod Menu Integration**:
+  - Balanced 2-column settings menu built entirely with native vanilla components (no external GUI library dependencies).
+  - Integrated into Mod Menu.
+- **Keybindings & Client-Side Command Suite**:
+  - Default keybinds: `F12` (Toggle ON/OFF), `0` (Open Settings Screen).
+  - Full client command suite: `/cphi`, `/healthindicators`, `/phi`, and `/customhealth` with subcommands `toggle`, `enable`, `disable`, `preset`, `position`, `texture`, `distance`, `maxrows`, `absorption`, `sneaking`, `self`, `colorgrading`, `scoreboard`, `status`, `reset`, and `help`.
 
 ### Client Commands:
 - **Command Suite**: Registered client-side commands `/healthindicators`, `/phi`, and `/customhealth` via `fabric-command-api-v2` (`ClientCommands`).

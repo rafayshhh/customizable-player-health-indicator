@@ -36,8 +36,9 @@
 ## ✨ Features
 
 - **Authentic 9x9 Pixel-Art Heart Sprites**: Uses genuine vanilla HUD heart textures with black borders and specular highlights, seamlessly integrated into the font rendering pipeline.
+- **Stacked Multi-Row Hearts (10 Hearts Per Row)**: Red hearts and absorption shields dynamically stack into rows of 10 overhead directly above/below the player's name tag, with left-aligned columns.
 - **5 High-Contrast Visual Presets**:
-  - **Classic Hearts** *(Default)*: Full red hearts, half hearts, empty containers, and golden absorption. Dynamically scales to **RPG Tiered Hearts** for high-health Lifesteal players (> 12 containers).
+  - **Classic Hearts** *(Default)*: Full red hearts, half hearts, empty containers, and golden absorption with stacked multi-row hearts.
   - **Compact**: Clean heart icon with numeric health ratio (e.g. `❤ 34/40 HP`) and absorption tag (`+4.0 💛`).
   - **Health Bar**: Sleek HUD-style solid segmented health bar (`[██████████] 34/40 (+4.0 💛)`).
   - **Minimal Numeric**: Tactical tournament badge (`❤ 34.0 / 40.0 HP (+4.0)`).
