@@ -7,7 +7,7 @@
 **A modern, client-side Fabric mod for Minecraft 26.3 featuring authentic pixel-art heart textures, full Lifesteal SMP support, Golden Apple absorption, 5 visual presets, client commands, and an in-game settings menu.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat-square&logo=github)](https://github.com/rafayshhh/shhh-player-health-indicators)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat-square&logo=github)](https://github.com/rafayshhh/customizable-player-health-indicator)
 [![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-green?style=flat-square)](https://fabricmc.net)
 [![Modloader: Fabric](https://img.shields.io/badge/Modloader-Fabric-dbb884?style=flat-square)](https://fabricmc.net)
 
@@ -80,11 +80,21 @@ Commands run 100% locally on your client (no server plugins or OP permissions re
 
 | Command | Description |
 | :--- | :--- |
-| `/cphi` or `/phi` | Opens the settings screen directly from chat |
+| `/cphi` or `/cphi gui` | Opens the settings screen directly from chat |
 | `/cphi toggle` | Fast toggle health indicators ON or OFF |
-| `/cphi config` | Opens the configuration menu |
+| `/cphi enable` / `/cphi disable` | Explicitly turn health indicators ON or OFF |
 | `/cphi preset <hearts\|compact\|bar\|numeric\|lifesteal>` | Instantly switch indicator preset |
-| `/cphi help` | Displays in-game command help |
+| `/cphi position <above\|below>` | Set indicator position above or below player nametag |
+| `/cphi texture <vanilla\|hardcore\|unicode>` | Switch heart texture sprite style |
+| `/cphi distance <8-64>` | Set maximum render distance in blocks |
+| `/cphi absorption [on\|off]` | Toggle or set Golden Apple absorption hearts visibility |
+| `/cphi sneaking [on\|off]` | Toggle or set whether indicators hide when sneaking |
+| `/cphi self [on\|off]` | Toggle or set third-person (F5) indicator visibility |
+| `/cphi colorgrading [on|off]` | Toggle or set dynamic health percentage color grading |
+| `/cphi scoreboard [on\|off]` | Toggle or set public/Lifesteal server scoreboard fallback |
+| `/cphi status` | View a formatted breakdown of all active settings |
+| `/cphi reset` | Reset all configuration settings to factory defaults |
+| `/cphi help` | Displays interactive in-game command help |
 
 ---
 
@@ -126,7 +136,7 @@ Customizable Player Health Indicator/
 
 - **Created by**: **RafayShhh**
   - GitHub: [@rafayshhh](https://github.com/rafayshhh)
-  - Repository: [shhh-player-health-indicators](https://github.com/rafayshhh/shhh-player-health-indicators)
+  - Repository: [customizable-player-health-indicator](https://github.com/rafayshhh/customizable-player-health-indicator)
 
 ---
 

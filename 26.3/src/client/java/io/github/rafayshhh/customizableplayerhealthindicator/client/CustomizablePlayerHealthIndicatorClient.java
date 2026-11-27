@@ -2,10 +2,14 @@ package io.github.rafayshhh.customizableplayerhealthindicator.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.rafayshhh.customizableplayerhealthindicator.CustomizablePlayerHealthIndicator;
 import io.github.rafayshhh.customizableplayerhealthindicator.client.config.CustomizableHealthConfig;
 import io.github.rafayshhh.customizableplayerhealthindicator.client.config.HealthPreset;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.HeartTextureStyle;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.IndicatorPosition;
 import io.github.rafayshhh.customizableplayerhealthindicator.client.gui.CustomizableHealthConfigScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -20,10 +24,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.Locale;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * Main client entrypoint for Customizable Player Health Indicator.
- * Handles keybinding registration, command registration, tick event consumption, and user feedback.
+ * Handles keybinding registration, comprehensive command registration, tick event consumption, and user feedback.
  */
 public class CustomizablePlayerHealthIndicatorClient implements ClientModInitializer {
 	public static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
@@ -99,22 +106,73 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 		}
 	}
 
+	private static void openGui(FabricClientCommandSource source) {
+		Minecraft client = source.getClient();
+		client.schedule(() -> client.gui.setScreen(new CustomizableHealthConfigScreen(null)));
+	}
+
+	private static Component formatStatus(boolean status) {
+		return status ? Component.literal("ON").withStyle(ChatFormatting.GREEN) : Component.literal("OFF").withStyle(ChatFormatting.RED);
+	}
+
+	private static LiteralArgumentBuilder<FabricClientCommandSource> createToggleSubcommand(
+		String name,
+		String translationKey,
+		Consumer<CustomizableHealthConfig> toggler,
+		BiConsumer<CustomizableHealthConfig, Boolean> setter,
+		Predicate<CustomizableHealthConfig> getter
+	) {
+		return ClientCommands.literal(name)
+			.executes(context -> {
+				CustomizableHealthConfig config = CustomizableHealthConfig.get();
+				toggler.accept(config);
+				CustomizableHealthConfig.save();
+				boolean newVal = getter.test(config);
+				context.getSource().sendFeedback(
+					Component.translatable(translationKey, formatStatus(newVal))
+				);
+				return 1;
+			})
+			.then(
+				ClientCommands.argument("state", StringArgumentType.word())
+					.suggests((context, builder) -> {
+						builder.suggest("on");
+						builder.suggest("off");
+						builder.suggest("toggle");
+						return builder.buildFuture();
+					})
+					.executes(context -> {
+						String state = StringArgumentType.getString(context, "state").toLowerCase(Locale.ROOT);
+						CustomizableHealthConfig config = CustomizableHealthConfig.get();
+						boolean newVal;
+						if ("on".equals(state) || "true".equals(state)) {
+							newVal = true;
+							setter.accept(config, true);
+						} else if ("off".equals(state) || "false".equals(state)) {
+							newVal = false;
+							setter.accept(config, false);
+						} else {
+							toggler.accept(config);
+							newVal = getter.test(config);
+						}
+						CustomizableHealthConfig.save();
+						context.getSource().sendFeedback(
+							Component.translatable(translationKey, formatStatus(newVal))
+						);
+						return 1;
+					})
+			);
+	}
+
 	private static void registerCommands(CommandDispatcher<FabricClientCommandSource> dispatcher, String commandName) {
 		dispatcher.register(
 			ClientCommands.literal(commandName)
 				.executes(context -> {
-					Minecraft client = context.getSource().getClient();
-					client.schedule(() -> client.gui.setScreen(new CustomizableHealthConfigScreen(null)));
+					openGui(context.getSource());
 					return 1;
 				})
-				.then(
-					ClientCommands.literal("config")
-						.executes(context -> {
-							Minecraft client = context.getSource().getClient();
-							client.schedule(() -> client.gui.setScreen(new CustomizableHealthConfigScreen(null)));
-							return 1;
-						})
-				)
+				.then(ClientCommands.literal("gui").executes(context -> { openGui(context.getSource()); return 1; }))
+				.then(ClientCommands.literal("config").executes(context -> { openGui(context.getSource()); return 1; }))
 				.then(
 					ClientCommands.literal("toggle")
 						.executes(context -> {
@@ -135,6 +193,32 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 						})
 				)
 				.then(
+					ClientCommands.literal("enable")
+						.executes(context -> {
+							CustomizableHealthConfig config = CustomizableHealthConfig.get();
+							config.enabled = true;
+							CustomizableHealthConfig.save();
+							context.getSource().sendFeedback(
+								Component.translatable("customizable-player-health-indicator.feedback.enabled", config.preset.getDisplayName())
+									.withStyle(ChatFormatting.GREEN)
+							);
+							return 1;
+						})
+				)
+				.then(
+					ClientCommands.literal("disable")
+						.executes(context -> {
+							CustomizableHealthConfig config = CustomizableHealthConfig.get();
+							config.enabled = false;
+							CustomizableHealthConfig.save();
+							context.getSource().sendFeedback(
+								Component.translatable("customizable-player-health-indicator.feedback.disabled")
+									.withStyle(ChatFormatting.RED)
+							);
+							return 1;
+						})
+				)
+				.then(
 					ClientCommands.literal("preset")
 						.then(
 							ClientCommands.argument("preset", StringArgumentType.word())
@@ -145,9 +229,9 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 									return builder.buildFuture();
 								})
 								.executes(context -> {
-									String rawPreset = StringArgumentType.getString(context, "preset");
+									String raw = StringArgumentType.getString(context, "preset");
 									try {
-										HealthPreset selected = HealthPreset.valueOf(rawPreset.toUpperCase(Locale.ROOT));
+										HealthPreset selected = HealthPreset.valueOf(raw.toUpperCase(Locale.ROOT));
 										CustomizableHealthConfig config = CustomizableHealthConfig.get();
 										config.preset = selected;
 										CustomizableHealthConfig.save();
@@ -159,7 +243,7 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 										return 1;
 									} catch (IllegalArgumentException e) {
 										context.getSource().sendError(
-											Component.translatable("customizable-player-health-indicator.command.invalid_preset", rawPreset)
+											Component.translatable("customizable-player-health-indicator.command.invalid_preset", raw)
 												.withStyle(ChatFormatting.RED)
 										);
 										return 0;
@@ -168,27 +252,174 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 						)
 				)
 				.then(
-					ClientCommands.literal("help")
+					ClientCommands.literal("position")
+						.then(
+							ClientCommands.argument("position", StringArgumentType.word())
+								.suggests((context, builder) -> {
+									builder.suggest("above");
+									builder.suggest("below");
+									return builder.buildFuture();
+								})
+								.executes(context -> {
+									String raw = StringArgumentType.getString(context, "position").toLowerCase(Locale.ROOT);
+									IndicatorPosition selected = "below".equals(raw) ? IndicatorPosition.BELOW_NAME : IndicatorPosition.ABOVE_NAME;
+									CustomizableHealthConfig config = CustomizableHealthConfig.get();
+									config.position = selected;
+									CustomizableHealthConfig.save();
+									context.getSource().sendFeedback(
+										Component.translatable("customizable-player-health-indicator.command.position_changed", selected.getDisplayName())
+											.withStyle(ChatFormatting.GREEN)
+									);
+									return 1;
+								})
+						)
+				)
+				.then(
+					ClientCommands.literal("texture")
+						.then(
+							ClientCommands.argument("texture", StringArgumentType.word())
+								.suggests((context, builder) -> {
+									for (HeartTextureStyle s : HeartTextureStyle.values()) {
+										builder.suggest(s.name().toLowerCase(Locale.ROOT));
+									}
+									return builder.buildFuture();
+								})
+								.executes(context -> {
+									String raw = StringArgumentType.getString(context, "texture");
+									try {
+										HeartTextureStyle selected = HeartTextureStyle.valueOf(raw.toUpperCase(Locale.ROOT));
+										CustomizableHealthConfig config = CustomizableHealthConfig.get();
+										config.heartTexture = selected;
+										CustomizableHealthConfig.save();
+										context.getSource().sendFeedback(
+											Component.translatable("customizable-player-health-indicator.command.texture_changed", selected.getDisplayName())
+												.withStyle(ChatFormatting.GREEN)
+										);
+										return 1;
+									} catch (IllegalArgumentException e) {
+										context.getSource().sendError(
+											Component.translatable("customizable-player-health-indicator.command.invalid_texture", raw)
+												.withStyle(ChatFormatting.RED)
+										);
+										return 0;
+									}
+								})
+						)
+				)
+				.then(
+					ClientCommands.literal("distance")
+						.then(
+							ClientCommands.argument("meters", IntegerArgumentType.integer(8, 64))
+								.executes(context -> {
+									int dist = IntegerArgumentType.getInteger(context, "meters");
+									CustomizableHealthConfig config = CustomizableHealthConfig.get();
+									config.maxDistance = dist;
+									CustomizableHealthConfig.save();
+									context.getSource().sendFeedback(
+										Component.translatable("customizable-player-health-indicator.command.distance_changed", dist)
+											.withStyle(ChatFormatting.GREEN)
+									);
+									return 1;
+								})
+						)
+				)
+				.then(createToggleSubcommand("absorption", "customizable-player-health-indicator.command.absorption_status",
+					config -> config.showAbsorption = !config.showAbsorption,
+					(config, val) -> config.showAbsorption = val,
+					config -> config.showAbsorption))
+				.then(createToggleSubcommand("sneaking", "customizable-player-health-indicator.command.sneaking_status",
+					config -> config.hideWhenSneaking = !config.hideWhenSneaking,
+					(config, val) -> config.hideWhenSneaking = val,
+					config -> config.hideWhenSneaking))
+				.then(createToggleSubcommand("self", "customizable-player-health-indicator.command.self_status",
+					config -> config.showSelf = !config.showSelf,
+					(config, val) -> config.showSelf = val,
+					config -> config.showSelf))
+				.then(createToggleSubcommand("colorgrading", "customizable-player-health-indicator.command.color_grading_status",
+					config -> config.colorGrading = !config.colorGrading,
+					(config, val) -> config.colorGrading = val,
+					config -> config.colorGrading))
+				.then(createToggleSubcommand("scoreboard", "customizable-player-health-indicator.command.scoreboard_status",
+					config -> config.scoreboardFallback = !config.scoreboardFallback,
+					(config, val) -> config.scoreboardFallback = val,
+					config -> config.scoreboardFallback))
+				.then(
+					ClientCommands.literal("status")
 						.executes(context -> {
+							sendStatus(context.getSource());
+							return 1;
+						})
+				)
+				.then(
+					ClientCommands.literal("reset")
+						.executes(context -> {
+							CustomizableHealthConfig config = CustomizableHealthConfig.get();
+							config.enabled = true;
+							config.preset = HealthPreset.HEARTS;
+							config.position = IndicatorPosition.ABOVE_NAME;
+							config.heartTexture = HeartTextureStyle.VANILLA;
+							config.showAbsorption = true;
+							config.showSelf = false;
+							config.hideWhenSneaking = true;
+							config.maxDistance = 32.0f;
+							config.colorGrading = true;
+							config.scoreboardFallback = true;
+							CustomizableHealthConfig.save();
+
 							context.getSource().sendFeedback(
-								Component.translatable("customizable-player-health-indicator.command.help_header")
+								Component.translatable("customizable-player-health-indicator.command.reset_success")
 									.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-							);
-							context.getSource().sendFeedback(
-								Component.literal("/" + commandName + " - ").withStyle(ChatFormatting.YELLOW)
-									.append(Component.translatable("customizable-player-health-indicator.command.help_open_gui").withStyle(ChatFormatting.WHITE))
-							);
-							context.getSource().sendFeedback(
-								Component.literal("/" + commandName + " toggle - ").withStyle(ChatFormatting.YELLOW)
-									.append(Component.translatable("customizable-player-health-indicator.command.help_toggle").withStyle(ChatFormatting.WHITE))
-							);
-							context.getSource().sendFeedback(
-								Component.literal("/" + commandName + " preset <name> - ").withStyle(ChatFormatting.YELLOW)
-									.append(Component.translatable("customizable-player-health-indicator.command.help_preset").withStyle(ChatFormatting.WHITE))
 							);
 							return 1;
 						})
 				)
+				.then(
+					ClientCommands.literal("help")
+						.executes(context -> {
+							sendHelp(context.getSource(), commandName);
+							return 1;
+						})
+				)
+		);
+	}
+
+	private static void sendStatus(FabricClientCommandSource source) {
+		CustomizableHealthConfig config = CustomizableHealthConfig.get();
+		source.sendFeedback(Component.translatable("customizable-player-health-indicator.command.status_title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		source.sendFeedback(Component.literal(" - Status: ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.enabled)));
+		source.sendFeedback(Component.literal(" - Preset: ").withStyle(ChatFormatting.GRAY).append(config.preset.getDisplayName().copy().withStyle(ChatFormatting.YELLOW)));
+		source.sendFeedback(Component.literal(" - Position: ").withStyle(ChatFormatting.GRAY).append(config.position.getDisplayName().copy().withStyle(ChatFormatting.YELLOW)));
+		source.sendFeedback(Component.literal(" - Texture: ").withStyle(ChatFormatting.GRAY).append(config.heartTexture.getDisplayName().copy().withStyle(ChatFormatting.YELLOW)));
+		source.sendFeedback(Component.literal(" - Distance: ").withStyle(ChatFormatting.GRAY).append(Component.literal(Math.round(config.maxDistance) + "m").withStyle(ChatFormatting.YELLOW)));
+		source.sendFeedback(Component.literal(" - Absorption: ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.showAbsorption)));
+		source.sendFeedback(Component.literal(" - Hide Sneaking: ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.hideWhenSneaking)));
+		source.sendFeedback(Component.literal(" - Show Self (F5): ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.showSelf)));
+		source.sendFeedback(Component.literal(" - Color Grading: ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.colorGrading)));
+		source.sendFeedback(Component.literal(" - Scoreboard Fallback: ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.scoreboardFallback)));
+	}
+
+	private static void sendHelp(FabricClientCommandSource source, String commandName) {
+		source.sendFeedback(Component.translatable("customizable-player-health-indicator.command.help_header").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		addHelpLine(source, "/" + commandName + " [gui|config]", "Open settings screen");
+		addHelpLine(source, "/" + commandName + " toggle", "Quick toggle indicators ON / OFF");
+		addHelpLine(source, "/" + commandName + " preset <name>", "Switch preset (hearts, compact, bar, numeric, lifesteal)");
+		addHelpLine(source, "/" + commandName + " position <above|below>", "Set position above or below nametag");
+		addHelpLine(source, "/" + commandName + " texture <vanilla|hardcore|unicode>", "Set heart texture style");
+		addHelpLine(source, "/" + commandName + " distance <8-64>", "Set max render distance in blocks");
+		addHelpLine(source, "/" + commandName + " absorption [on|off]", "Toggle golden apple absorption");
+		addHelpLine(source, "/" + commandName + " sneaking [on|off]", "Toggle hide when sneaking");
+		addHelpLine(source, "/" + commandName + " self [on|off]", "Toggle show self in third-person");
+		addHelpLine(source, "/" + commandName + " colorgrading [on|off]", "Toggle health color grading");
+		addHelpLine(source, "/" + commandName + " scoreboard [on|off]", "Toggle scoreboard fallback");
+		addHelpLine(source, "/" + commandName + " status", "View active configuration breakdown");
+		addHelpLine(source, "/" + commandName + " reset", "Reset all settings to default");
+	}
+
+	private static void addHelpLine(FabricClientCommandSource source, String usage, String description) {
+		source.sendFeedback(
+			Component.literal(usage).withStyle(ChatFormatting.YELLOW)
+				.append(Component.literal(" - ").withStyle(ChatFormatting.DARK_GRAY))
+				.append(Component.literal(description).withStyle(ChatFormatting.WHITE))
 		);
 	}
 }
