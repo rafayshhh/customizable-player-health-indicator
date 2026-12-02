@@ -194,9 +194,8 @@ public class HealthComponentBuilder {
 			return List.of();
 		}
 
-		int maxRows = Math.clamp(config.maxHeartRows, 1, 5);
 		int totalSlots = slotComponents.size();
-		int rowCount = Math.min(maxRows, (int) Math.ceil(totalSlots / 10.0));
+		int rowCount = (int) Math.ceil(totalSlots / 10.0);
 
 		List<Component> rows = new ArrayList<>(rowCount);
 		for (int r = 0; r < rowCount; r++) {

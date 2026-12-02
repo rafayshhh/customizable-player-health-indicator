@@ -81,7 +81,6 @@ Aliases: `/cphi`, `/healthindicators`, `/phi`, `/customhealth`
 - `/cphi preset <hearts|compact|bar|numeric|lifesteal>` — Change visual preset
 - `/cphi position <above|below>` — Change nametag position
 - `/cphi texture <vanilla|hardcore|unicode>` — Switch heart style
-- `/cphi maxrows <1-5>` — Set max stacked heart rows (default: 3)
 - `/cphi distance <4-64>` — Set render distance in blocks
 - `/cphi status` — Show current configuration summary
 - `/cphi help` — View command reference

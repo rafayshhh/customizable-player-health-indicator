@@ -19,7 +19,6 @@ class HealthComponentBuilderTest {
 	@BeforeEach
 	void setUp() {
 		config = new CustomizableHealthConfig();
-		config.maxHeartRows = 3;
 		config.showAbsorption = true;
 	}
 
@@ -80,13 +79,18 @@ class HealthComponentBuilderTest {
 	}
 
 	@Test
-	void testMaxHeartRowsCapping() {
-		config.maxHeartRows = 2;
-		// 60 HP (30 hearts) with maxHeartRows capped at 2
-		HealthInfo info = HealthInfo.of(60.0f, 60.0f, 0.0f);
+	void testUnlimitedHeartRowsForLargeHealthPools() {
+		// 120 HP (60 red hearts) + 16 absorption (8 golden hearts) = 68 total hearts -> 7 rows
+		HealthInfo info = HealthInfo.of(120.0f, 120.0f, 16.0f);
 		List<Component> rows = HealthComponentBuilder.buildRows(info, HealthPreset.HEARTS, config);
 
-		assertEquals(2, rows.size(), "Should be capped at maxHeartRows = 2");
+		assertEquals(7, rows.size(), "All 68 hearts should be rendered across 7 rows with no row cap");
+		for (int i = 0; i < 6; i++) {
+			assertEquals(10, rows.get(i).getString().length(), "Full row " + i + " should have 10 hearts");
+		}
+		assertEquals(10, rows.get(6).getString().length(), "Final partial row should be padded to 10 characters");
+		assertTrue(rows.get(6).getString().startsWith(HealthComponentBuilder.SPRITE_ABS_FULL.repeat(8)),
+				"Final row should start with 8 golden absorption hearts");
 	}
 
 	@Test

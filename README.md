@@ -47,7 +47,7 @@
 </div>
 
 - **5 High-Contrast Visual Presets**:
-  - **Classic Hearts** *(Default)*: Full red hearts, coral half hearts, empty containers, and golden absorption hearts. When health or absorption exceeds 10 hearts, it smoothly wraps into **stacked multi-row hearts** (10 hearts per row) directly overhead, exactly matching vanilla Minecraft.
+  - **Classic Hearts** *(Default)*: Full red hearts, coral half hearts, empty containers, and golden absorption hearts. Always renders every player's full heart count across as many **stacked multi-row hearts** (10 hearts per row) as needed with no row cap, directly overhead.
   - **Compact**: High-contrast modern PvP HUD with bold dynamic status color on current HP, dark slate `/` divider, silver max HP, and brilliant gold absorption (`❤ 34/40 HP (+4.0 💛)`).
   - **Health Bar**: Seamless, solid 10-segment bar with deep charcoal background blocks and gold absorption extensions (`[██████████] 34/40 (+4.0 💛)`).
   - **Minimal Numeric**: Clean tactical tournament badge (`❤ 34.0 / 40.0 HP (+4.0)`).

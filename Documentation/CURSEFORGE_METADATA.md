@@ -85,7 +85,6 @@ Aliases: `/cphi`, `/healthindicators`, `/phi`, `/customhealth`
 - `/cphi preset <hearts|compact|bar|numeric|lifesteal>`: Change visual preset
 - `/cphi position <above|below>`: Change nametag position
 - `/cphi texture <vanilla|hardcore|unicode>`: Switch heart style
-- `/cphi maxrows <1-5>`: Set max stacked heart rows (default: 3)
 - `/cphi distance <4-64>`: Set render distance in blocks
 - `/cphi status`: Show current configuration summary
 - `/cphi help`: View command reference
@@ -177,7 +176,6 @@ CurseForge's rich-text editor also accepts standard HTML. Copy the snippet below
   <li><code>/cphi preset &lt;hearts|compact|bar|numeric|lifesteal&gt;</code> — Change visual preset</li>
   <li><code>/cphi position &lt;above|below&gt;</code> — Change nametag position</li>
   <li><code>/cphi texture &lt;vanilla|hardcore|unicode&gt;</code> — Switch heart style</li>
-  <li><code>/cphi maxrows &lt;1-5&gt;</code> — Set max stacked heart rows (default: 3)</li>
   <li><code>/cphi distance &lt;4-64&gt;</code> — Set render distance in blocks</li>
   <li><code>/cphi status</code> — Show current configuration summary</li>
   <li><code>/cphi help</code> — View command reference</li>

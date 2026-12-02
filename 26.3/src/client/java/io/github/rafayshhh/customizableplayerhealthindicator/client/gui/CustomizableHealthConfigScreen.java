@@ -103,19 +103,6 @@ public class CustomizableHealthConfigScreen extends Screen {
 		leftCol.addChild(absorptionButton);
 		addRenderableWidget(absorptionButton);
 
-		// 6. Max Heart Rows Selector (1 to 5)
-		Button maxRowsButton = Button.builder(
-			getMaxRowsMessage(),
-			button -> {
-				CustomizableHealthConfig config = CustomizableHealthConfig.get();
-				config.maxHeartRows = config.maxHeartRows >= 5 ? 1 : config.maxHeartRows + 1;
-				CustomizableHealthConfig.save();
-				button.setMessage(getMaxRowsMessage());
-			}
-		).width(BUTTON_WIDTH).build();
-		leftCol.addChild(maxRowsButton);
-		addRenderableWidget(maxRowsButton);
-
 		// --- Right Column (5 Options) ---
 
 		// 6. Max Distance Slider (8 blocks to 64 blocks)
@@ -246,13 +233,6 @@ public class CustomizableHealthConfigScreen extends Screen {
 		return CommonComponents.optionStatus(
 			Component.translatable("customizable-player-health-indicator.config.show_absorption"),
 			CustomizableHealthConfig.get().showAbsorption
-		);
-	}
-
-	private Component getMaxRowsMessage() {
-		return Component.translatable(
-			"customizable-player-health-indicator.config.max_rows",
-			CustomizableHealthConfig.get().maxHeartRows
 		);
 	}
 

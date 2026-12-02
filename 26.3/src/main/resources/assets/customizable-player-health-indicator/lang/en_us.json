@@ -15,7 +15,6 @@
 	"customizable-player-health-indicator.config.show_self": "Show Self (F5)",
 	"customizable-player-health-indicator.config.hide_sneaking": "Hide When Sneaking",
 	"customizable-player-health-indicator.config.distance": "Max Distance: %dm",
-	"customizable-player-health-indicator.config.max_rows": "Max Rows: %d",
 	"customizable-player-health-indicator.config.color_grading": "Dynamic Color Grading",
 	"customizable-player-health-indicator.config.scoreboard_fallback": "Scoreboard Fallback",
 
@@ -40,7 +39,6 @@
 	"customizable-player-health-indicator.command.position_changed": "Indicator position set to: %s",
 	"customizable-player-health-indicator.command.texture_changed": "Heart texture style set to: %s",
 	"customizable-player-health-indicator.command.distance_changed": "Max render distance set to: %d blocks",
-	"customizable-player-health-indicator.command.max_rows_changed": "Max heart rows set to: %d",
 	"customizable-player-health-indicator.command.absorption_status": "Absorption hearts: %s",
 	"customizable-player-health-indicator.command.sneaking_status": "Hide when sneaking: %s",
 	"customizable-player-health-indicator.command.self_status": "Show self in third-person: %s",

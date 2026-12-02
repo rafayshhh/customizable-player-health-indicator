@@ -6,9 +6,8 @@ All notable changes to the "Customizable Player Health Indicator" project are do
 
 ### Highlights:
 - **Stacked Multi-Row Hearts (10 Hearts Per Row)**:
-  - Red hearts and absorption shields dynamically stack into rows of 10 overhead directly above/below the player's name tag.
+  - Red hearts and absorption shields dynamically stack into rows of 10 overhead directly above/below the player's name tag, displaying every player's full heart count across as many rows as needed with no row cap.
   - Partial rows (e.g. 2 golden absorption hearts) align directly with the left side of the row below (Heart 1 above Heart 1, Heart 2 above Heart 2) using a dedicated 9px invisible font spacer (`\uE00F`), eliminating centered float and tier multiplier text.
-  - Configurable `maxHeartRows` setting (1 to 5, default: 3).
 - **Authentic 9x9 Pixel-Art Heart Sprites**:
   - Replaces flat unicode glyphs with authentic vanilla Minecraft HUD heart sprites extracted directly from vanilla assets.
   - Custom font resource integration (`customizable-player-health-indicator:hearts`) for billboarded text tags.
@@ -30,7 +29,7 @@ All notable changes to the "Customizable Player Health Indicator" project are do
   - Integrated into Mod Menu.
 - **Keybindings & Client-Side Command Suite**:
   - Default keybinds: `F12` (Toggle ON/OFF), `0` (Open Settings Screen).
-  - Full client command suite: `/cphi`, `/healthindicators`, `/phi`, and `/customhealth` with subcommands `toggle`, `enable`, `disable`, `preset`, `position`, `texture`, `distance`, `maxrows`, `absorption`, `sneaking`, `self`, `colorgrading`, `scoreboard`, `status`, `reset`, and `help`.
+  - Full client command suite: `/cphi`, `/healthindicators`, `/phi`, and `/customhealth` with subcommands `toggle`, `enable`, `disable`, `preset`, `position`, `texture`, `distance`, `absorption`, `sneaking`, `self`, `colorgrading`, `scoreboard`, `status`, `reset`, and `help`.
 
 ### Client Commands:
 - **Command Suite**: Registered client-side commands `/healthindicators`, `/phi`, and `/customhealth` via `fabric-command-api-v2` (`ClientCommands`).
