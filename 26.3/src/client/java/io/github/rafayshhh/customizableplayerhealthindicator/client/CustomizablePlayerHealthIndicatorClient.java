@@ -11,17 +11,22 @@ import io.github.rafayshhh.customizableplayerhealthindicator.client.config.Healt
 import io.github.rafayshhh.customizableplayerhealthindicator.client.config.HeartTextureStyle;
 import io.github.rafayshhh.customizableplayerhealthindicator.client.config.IndicatorPosition;
 import io.github.rafayshhh.customizableplayerhealthindicator.client.gui.CustomizableHealthConfigScreen;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.health.HealthComponentBuilder;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.health.HealthTracker;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Avatar;
 
 import java.util.Locale;
 import java.util.function.BiConsumer;
@@ -82,6 +87,18 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 			// Handle Open Settings Key (0)
 			while (SETTINGS_KEY.consumeClick()) {
 				client.gui.setScreen(new CustomizableHealthConfigScreen(client.gui.screen()));
+			}
+		});
+
+		// 4. Register cache lifecycle cleanup hooks
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			HealthTracker.clearCache();
+			HealthComponentBuilder.clearCache();
+		});
+
+		ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
+			if (entity instanceof Avatar) {
+				HealthTracker.evict(entity.getUUID());
 			}
 		});
 
@@ -151,9 +168,15 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 						} else if ("off".equals(state) || "false".equals(state)) {
 							newVal = false;
 							setter.accept(config, false);
-						} else {
+						} else if ("toggle".equals(state)) {
 							toggler.accept(config);
 							newVal = getter.test(config);
+						} else {
+							context.getSource().sendError(
+								Component.translatable("customizable-player-health-indicator.command.invalid_toggle_state", state)
+									.withStyle(ChatFormatting.RED)
+							);
+							return 0;
 						}
 						CustomizableHealthConfig.save();
 						context.getSource().sendFeedback(
@@ -262,7 +285,18 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 								})
 								.executes(context -> {
 									String raw = StringArgumentType.getString(context, "position").toLowerCase(Locale.ROOT);
-									IndicatorPosition selected = "below".equals(raw) ? IndicatorPosition.BELOW_NAME : IndicatorPosition.ABOVE_NAME;
+									IndicatorPosition selected;
+									if ("above".equals(raw)) {
+										selected = IndicatorPosition.ABOVE_NAME;
+									} else if ("below".equals(raw)) {
+										selected = IndicatorPosition.BELOW_NAME;
+									} else {
+										context.getSource().sendError(
+											Component.translatable("customizable-player-health-indicator.command.invalid_position", raw)
+												.withStyle(ChatFormatting.RED)
+										);
+										return 0;
+									}
 									CustomizableHealthConfig config = CustomizableHealthConfig.get();
 									config.position = selected;
 									CustomizableHealthConfig.save();

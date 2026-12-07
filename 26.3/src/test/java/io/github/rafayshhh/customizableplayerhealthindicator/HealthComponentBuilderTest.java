@@ -18,6 +18,7 @@ class HealthComponentBuilderTest {
 
 	@BeforeEach
 	void setUp() {
+		HealthComponentBuilder.clearCache();
 		config = new CustomizableHealthConfig();
 		config.showAbsorption = true;
 	}
@@ -108,5 +109,70 @@ class HealthComponentBuilderTest {
 
 		List<Component> lifesteal = HealthComponentBuilder.buildRows(info, HealthPreset.LIFESTEAL, config);
 		assertEquals(1, lifesteal.size(), "Lifesteal preset should produce 1 row");
+	}
+
+	@Test
+	void testFullHalfAndEmptyContainers() {
+		// 11.0 HP (5 full + 1 half) out of 20.0 max (4 empty containers)
+		HealthInfo info = HealthInfo.of(11.0f, 20.0f, 0.0f);
+		List<Component> rows = HealthComponentBuilder.buildRows(info, HealthPreset.HEARTS, config);
+		assertEquals(1, rows.size());
+		String row = rows.get(0).getString();
+		assertEquals(10, row.length());
+		assertTrue(row.startsWith(
+			HealthComponentBuilder.SPRITE_FULL.repeat(5)
+				+ HealthComponentBuilder.SPRITE_HALF
+				+ HealthComponentBuilder.SPRITE_CONTAINER.repeat(4)
+		));
+	}
+
+	@Test
+	void testZeroHealthShowsAllEmptyContainers() {
+		HealthInfo info = HealthInfo.of(0.0f, 20.0f, 0.0f);
+		assertEquals(0.0f, info.healthPercentage());
+		List<Component> rows = HealthComponentBuilder.buildRows(info, HealthPreset.HEARTS, config);
+		assertEquals(1, rows.size());
+		assertEquals(HealthComponentBuilder.SPRITE_CONTAINER.repeat(10), rows.get(0).getString());
+	}
+
+	@Test
+	void testFractionalHealthShowsHalfHeartAndFormatsCleanly() {
+		// 0.2 HP is still alive -> should render 1 half heart + 9 empty containers
+		HealthInfo tiny = HealthInfo.of(0.2f, 20.0f, 0.0f);
+		String row = HealthComponentBuilder.buildRows(tiny, HealthPreset.HEARTS, config).get(0).getString();
+		assertTrue(row.startsWith(HealthComponentBuilder.SPRITE_HALF + HealthComponentBuilder.SPRITE_CONTAINER.repeat(9)));
+
+		assertEquals("0", HealthComponentBuilder.formatNumber(Float.NaN));
+		assertEquals("-0.3", HealthComponentBuilder.formatNumber(-0.3f));
+		assertEquals("19.5", HealthComponentBuilder.formatNumber(19.5f));
+	}
+
+	@Test
+	void testPartialRedHealthWithAbsorptionKeepsEmptyContainersInBaseRow() {
+		// 10 HP (5 red + 5 empty) + 4 absorption (2 golden)
+		HealthInfo info = HealthInfo.of(10.0f, 20.0f, 4.0f);
+		List<Component> rows = HealthComponentBuilder.buildRows(info, HealthPreset.HEARTS, config);
+		assertEquals(2, rows.size());
+		assertEquals(
+			HealthComponentBuilder.SPRITE_FULL.repeat(5) + HealthComponentBuilder.SPRITE_CONTAINER.repeat(5),
+			rows.get(0).getString()
+		);
+		assertTrue(rows.get(1).getString().startsWith(HealthComponentBuilder.SPRITE_ABS_FULL.repeat(2)));
+	}
+
+	@Test
+	void testComponentCacheHitsAndInvalidation() {
+		HealthInfo info = HealthInfo.of(20.0f, 20.0f, 0.0f);
+		List<Component> first = HealthComponentBuilder.buildRows(info, HealthPreset.HEARTS, config);
+		List<Component> second = HealthComponentBuilder.buildRows(info, HealthPreset.HEARTS, config);
+		assertSame(first, second, "Identical inputs should return cached immutable List<Component>");
+
+		// Changing health invalidates
+		List<Component> damaged = HealthComponentBuilder.buildRows(HealthInfo.of(18.0f, 20.0f, 0.0f), HealthPreset.HEARTS, config);
+		assertNotSame(first, damaged);
+
+		// Changing preset invalidates
+		List<Component> compact = HealthComponentBuilder.buildRows(info, HealthPreset.COMPACT, config);
+		assertNotSame(first, compact);
 	}
 }

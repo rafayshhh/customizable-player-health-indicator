@@ -19,6 +19,7 @@ import java.util.List;
 public class HealthRenderer {
 	// Standard line height translation multiplier in Minecraft nameplate rendering
 	private static final float LINE_HEIGHT_OFFSET = 9.0f * 1.15f * 0.025f;
+	private static final Vec3 DEFAULT_PLAYER_ATTACHMENT = new Vec3(0.0, 1.8 + 0.5, 0.0);
 
 	public static void render(AvatarRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
 		CustomizableHealthConfig config = CustomizableHealthConfig.get();
@@ -51,9 +52,12 @@ public class HealthRenderer {
 			return;
 		}
 
-		Vec3 attachment = state.nameTagAttachment != null 
-			? state.nameTagAttachment 
-			: new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0);
+		Vec3 attachment = state.nameTagAttachment;
+		if (attachment == null) {
+			attachment = Math.abs(state.boundingBoxHeight - 1.8f) < 0.001f
+				? DEFAULT_PLAYER_ATTACHMENT
+				: new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0);
+		}
 
 		int yOffset = state.showExtraEars ? -10 : 0;
 
@@ -69,9 +73,6 @@ public class HealthRenderer {
 
 		for (int i = 0; i < rows.size(); i++) {
 			Component rowText = rows.get(i);
-			if (rowText.getString().isEmpty()) {
-				continue;
-			}
 
 			poseStack.pushPose();
 

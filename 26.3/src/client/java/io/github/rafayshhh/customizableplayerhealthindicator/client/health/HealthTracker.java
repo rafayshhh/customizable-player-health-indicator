@@ -42,16 +42,21 @@ public class HealthTracker {
 			if (!CustomizableHealthConfig.get().showSelf) {
 				return null;
 			}
+			UUID selfUuid = mc.player.getUUID();
+			if (mc.player.isDeadOrDying()) {
+				MAX_HEALTH_CACHE.remove(selfUuid);
+			}
 			float health = mc.player.getHealth();
 			float maxHealth = mc.player.getMaxHealth();
 			float absorption = mc.player.getAbsorptionAmount();
 
-			float effectiveMax = updateMaxHealth(mc.player.getUUID(), health, maxHealth);
+			float effectiveMax = updateMaxHealth(selfUuid, health, maxHealth);
 			return HealthInfo.of(health, effectiveMax, absorption);
 		}
 
 		UUID uuid = entity.getUUID();
-		if (entity.isDeadOrDying()) {
+		boolean dying = entity.isDeadOrDying();
+		if (dying) {
 			MAX_HEALTH_CACHE.remove(uuid);
 		}
 
@@ -60,9 +65,9 @@ public class HealthTracker {
 		float absorption = entity.getAbsorptionAmount();
 
 		// Fallback for public/Lifesteal servers: check belowName, tab list, or custom objectives
-		if (CustomizableHealthConfig.get().scoreboardFallback && mc.level != null) {
+		if (!dying && CustomizableHealthConfig.get().scoreboardFallback && mc.level != null) {
 			Float scoreboardHealth = getScoreboardHealth(mc.level.getScoreboard(), entity);
-			if (scoreboardHealth != null && scoreboardHealth > 0.0f) {
+			if (scoreboardHealth != null && Float.isFinite(scoreboardHealth) && scoreboardHealth > 0.0f) {
 				// Use scoreboard health if raw entity health is masked, default 20.0f, or higher
 				if (health <= 0.0f || health == 20.0f || scoreboardHealth > health) {
 					health = scoreboardHealth;
@@ -74,13 +79,39 @@ public class HealthTracker {
 		return HealthInfo.of(health, effectiveMax, absorption);
 	}
 
-	private static float updateMaxHealth(UUID uuid, float health, float maxHealth) {
-		float observedHighest = Math.max(maxHealth, health);
+	public static float updateMaxHealth(UUID uuid, float health, float maxHealth) {
+		float safeHealth = Float.isFinite(health) ? Math.max(0.0f, health) : 0.0f;
+		float safeMax = Float.isFinite(maxHealth) ? Math.max(1.0f, maxHealth) : 1.0f;
+		float observedHighest = Math.max(safeMax, safeHealth);
+		if (uuid == null) {
+			return observedHighest;
+		}
 		if (MAX_HEALTH_CACHE.size() > 500) {
 			MAX_HEALTH_CACHE.clear();
 		}
 		Float cached = MAX_HEALTH_CACHE.compute(uuid, (k, prev) -> prev == null ? observedHighest : Math.max(prev, observedHighest));
-		return Math.max(maxHealth, cached != null ? cached : observedHighest);
+		return Math.max(safeMax, cached != null ? cached : observedHighest);
+	}
+
+	public static void evict(UUID uuid) {
+		if (uuid != null) {
+			MAX_HEALTH_CACHE.remove(uuid);
+		}
+	}
+
+	public static void clearScoreboardCache() {
+		cachedHealthObjective = null;
+		lastScoreboard = null;
+		lastObjectiveScanTime = 0L;
+	}
+
+	public static void clearCache() {
+		MAX_HEALTH_CACHE.clear();
+		clearScoreboardCache();
+	}
+
+	public static int getCacheSize() {
+		return MAX_HEALTH_CACHE.size();
 	}
 
 	private static Float getScoreboardHealth(Scoreboard scoreboard, Avatar entity) {

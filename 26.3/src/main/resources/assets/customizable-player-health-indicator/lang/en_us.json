@@ -35,6 +35,8 @@
 	"customizable-player-health-indicator.feedback.disabled": "Health Indicators: OFF",
 	"customizable-player-health-indicator.feedback.preset_changed": "Health preset changed to: %s",
 	"customizable-player-health-indicator.command.invalid_preset": "Unknown health preset: '%s'. Available: hearts, compact, bar, numeric, lifesteal",
+	"customizable-player-health-indicator.command.invalid_position": "Unknown position: '%s'. Available: above, below",
+	"customizable-player-health-indicator.command.invalid_toggle_state": "Unknown state: '%s'. Available: on, off, toggle",
 	"customizable-player-health-indicator.command.invalid_texture": "Unknown heart texture: '%s'. Available: vanilla, hardcore, unicode",
 	"customizable-player-health-indicator.command.position_changed": "Indicator position set to: %s",
 	"customizable-player-health-indicator.command.texture_changed": "Heart texture style set to: %s",

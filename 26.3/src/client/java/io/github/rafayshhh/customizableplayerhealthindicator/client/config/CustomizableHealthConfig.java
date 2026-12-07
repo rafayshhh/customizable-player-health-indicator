@@ -69,58 +69,67 @@ public class CustomizableHealthConfig {
 	}
 
 	public static synchronized void load() {
-		boolean needsRewrite = false;
+		instance = loadFrom(CONFIG_PATH, LEGACY_CONFIG_PATH);
+	}
 
-		Path pathToLoad = Files.exists(CONFIG_PATH) ? CONFIG_PATH : (Files.exists(LEGACY_CONFIG_PATH) ? LEGACY_CONFIG_PATH : null);
+	public static CustomizableHealthConfig loadFrom(Path configPath, Path legacyPath) {
+		boolean needsRewrite = false;
+		CustomizableHealthConfig loaded;
+
+		Path pathToLoad = Files.exists(configPath) ? configPath : (legacyPath != null && Files.exists(legacyPath) ? legacyPath : null);
 
 		if (pathToLoad != null) {
 			try {
 				long fileSize = Files.size(pathToLoad);
 				if (fileSize == 0) {
 					CustomizablePlayerHealthIndicator.LOGGER.warn("Config file is empty. Restoring defaults.");
-					instance = new CustomizableHealthConfig();
+					loaded = new CustomizableHealthConfig();
 					needsRewrite = true;
 				} else {
 					try (Reader reader = Files.newBufferedReader(pathToLoad, StandardCharsets.UTF_8)) {
-						instance = GSON.fromJson(reader, CustomizableHealthConfig.class);
+						loaded = GSON.fromJson(reader, CustomizableHealthConfig.class);
 					}
-					if (instance == null) {
+					if (loaded == null) {
 						CustomizablePlayerHealthIndicator.LOGGER.warn("Config file contained null JSON. Restoring defaults.");
-						instance = new CustomizableHealthConfig();
+						loaded = new CustomizableHealthConfig();
 						needsRewrite = true;
 					}
 				}
 			} catch (JsonParseException e) {
 				CustomizablePlayerHealthIndicator.LOGGER.warn("Config file has invalid JSON syntax. Recovering with defaults: {}", e.getMessage());
-				instance = new CustomizableHealthConfig();
+				loaded = new CustomizableHealthConfig();
 				needsRewrite = true;
 			} catch (Exception e) {
 				CustomizablePlayerHealthIndicator.LOGGER.error("Failed to read config file. Using defaults.", e);
-				instance = new CustomizableHealthConfig();
+				loaded = new CustomizableHealthConfig();
 				needsRewrite = true;
 			}
 		} else {
-			instance = new CustomizableHealthConfig();
+			loaded = new CustomizableHealthConfig();
 			needsRewrite = true;
 		}
 
-		sanitize(instance);
-
-		instance.lastSavedEnabled = instance.enabled;
-		instance.lastSavedPreset = instance.preset;
-		instance.lastSavedPosition = instance.position;
-		instance.lastSavedHeartTexture = instance.heartTexture;
-		instance.lastSavedShowAbsorption = instance.showAbsorption;
-		instance.lastSavedShowSelf = instance.showSelf;
-		instance.lastSavedHideWhenSneaking = instance.hideWhenSneaking;
-		instance.lastSavedMaxDistance = instance.maxDistance;
-		instance.lastSavedColorGrading = instance.colorGrading;
-		instance.lastSavedScoreboardFallback = instance.scoreboardFallback;
-		instance.isInitialized = true;
-
-		if (needsRewrite || pathToLoad == LEGACY_CONFIG_PATH) {
-			forceSave();
+		if (sanitize(loaded)) {
+			needsRewrite = true;
 		}
+
+		loaded.lastSavedEnabled = loaded.enabled;
+		loaded.lastSavedPreset = loaded.preset;
+		loaded.lastSavedPosition = loaded.position;
+		loaded.lastSavedHeartTexture = loaded.heartTexture;
+		loaded.lastSavedShowAbsorption = loaded.showAbsorption;
+		loaded.lastSavedShowSelf = loaded.showSelf;
+		loaded.lastSavedHideWhenSneaking = loaded.hideWhenSneaking;
+		loaded.lastSavedMaxDistance = loaded.maxDistance;
+		loaded.lastSavedColorGrading = loaded.colorGrading;
+		loaded.lastSavedScoreboardFallback = loaded.scoreboardFallback;
+		loaded.isInitialized = true;
+
+		if (needsRewrite || (legacyPath != null && pathToLoad == legacyPath)) {
+			forceSaveTo(loaded, configPath);
+		}
+
+		return loaded;
 	}
 
 	public static synchronized void save() {
@@ -148,42 +157,60 @@ public class CustomizableHealthConfig {
 	}
 
 	private static synchronized void forceSave() {
+		forceSaveTo(instance, CONFIG_PATH);
+	}
+
+	public static synchronized void forceSaveTo(CustomizableHealthConfig target, Path configPath) {
 		try {
-			Path parent = CONFIG_PATH.getParent();
+			Path parent = configPath.getParent();
 			if (parent != null && !Files.exists(parent)) {
 				Files.createDirectories(parent);
 			}
 
-			try (Writer writer = Files.newBufferedWriter(CONFIG_PATH, StandardCharsets.UTF_8)) {
-				GSON.toJson(instance, writer);
+			try (Writer writer = Files.newBufferedWriter(configPath, StandardCharsets.UTF_8)) {
+				GSON.toJson(target, writer);
 			}
 
-			instance.lastSavedEnabled = instance.enabled;
-			instance.lastSavedPreset = instance.preset;
-			instance.lastSavedPosition = instance.position;
-			instance.lastSavedHeartTexture = instance.heartTexture;
-			instance.lastSavedShowAbsorption = instance.showAbsorption;
-			instance.lastSavedShowSelf = instance.showSelf;
-			instance.lastSavedHideWhenSneaking = instance.hideWhenSneaking;
-			instance.lastSavedMaxDistance = instance.maxDistance;
-			instance.lastSavedColorGrading = instance.colorGrading;
-			instance.lastSavedScoreboardFallback = instance.scoreboardFallback;
-			instance.isInitialized = true;
+			target.lastSavedEnabled = target.enabled;
+			target.lastSavedPreset = target.preset;
+			target.lastSavedPosition = target.position;
+			target.lastSavedHeartTexture = target.heartTexture;
+			target.lastSavedShowAbsorption = target.showAbsorption;
+			target.lastSavedShowSelf = target.showSelf;
+			target.lastSavedHideWhenSneaking = target.hideWhenSneaking;
+			target.lastSavedMaxDistance = target.maxDistance;
+			target.lastSavedColorGrading = target.colorGrading;
+			target.lastSavedScoreboardFallback = target.scoreboardFallback;
+			target.isInitialized = true;
 		} catch (Exception e) {
 			CustomizablePlayerHealthIndicator.LOGGER.error("Failed to write config file.", e);
 		}
 	}
 
-	private static void sanitize(CustomizableHealthConfig config) {
+	private static boolean sanitize(CustomizableHealthConfig config) {
+		boolean modified = false;
 		if (config.preset == null) {
 			config.preset = HealthPreset.HEARTS;
+			modified = true;
 		}
 		if (config.position == null) {
 			config.position = IndicatorPosition.ABOVE_NAME;
+			modified = true;
 		}
 		if (config.heartTexture == null) {
 			config.heartTexture = HeartTextureStyle.VANILLA;
+			modified = true;
 		}
-		config.maxDistance = Math.clamp(config.maxDistance, 8.0f, 64.0f);
+		if (!Float.isFinite(config.maxDistance)) {
+			config.maxDistance = 32.0f;
+			modified = true;
+		} else {
+			float clamped = Math.clamp(config.maxDistance, 8.0f, 64.0f);
+			if (clamped != config.maxDistance) {
+				config.maxDistance = clamped;
+				modified = true;
+			}
+		}
+		return modified;
 	}
 }

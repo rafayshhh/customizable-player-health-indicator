@@ -25,8 +25,7 @@ public class AvatarRendererMixin {
 
 	@Inject(
 		method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
-		at = @At("TAIL"),
-		require = 0
+		at = @At("TAIL")
 	)
 	private void onExtractRenderState(Avatar entity, AvatarRenderState state, float tickDelta, CallbackInfo ci) {
 		if (CustomizableHealthConfig.get().enabled) {
@@ -39,8 +38,7 @@ public class AvatarRendererMixin {
 
 	@Inject(
 		method = "submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
-		at = @At("TAIL"),
-		require = 0
+		at = @At("TAIL")
 	)
 	private void onSubmitNameDisplay(AvatarRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState, CallbackInfo ci) {
 		HealthRenderer.render(state, poseStack, submitNodeCollector, cameraRenderState);

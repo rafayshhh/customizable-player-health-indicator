@@ -2,9 +2,10 @@ package io.github.rafayshhh.customizableplayerhealthindicator.client.health;
 
 public record HealthInfo(float health, float maxHealth, float absorption) {
 	public static HealthInfo of(float health, float maxHealth, float absorption) {
-		float safeHealth = Math.max(0.0f, health);
-		float safeMax = Math.max(1.0f, Math.max(maxHealth, health));
-		float safeAbsorption = Math.max(0.0f, absorption);
+		float safeHealth = Float.isFinite(health) ? Math.max(0.0f, health) : 0.0f;
+		float finiteMax = Float.isFinite(maxHealth) ? maxHealth : 1.0f;
+		float safeMax = Math.max(1.0f, Math.max(finiteMax, safeHealth));
+		float safeAbsorption = Float.isFinite(absorption) ? Math.max(0.0f, absorption) : 0.0f;
 		return new HealthInfo(safeHealth, safeMax, safeAbsorption);
 	}
 

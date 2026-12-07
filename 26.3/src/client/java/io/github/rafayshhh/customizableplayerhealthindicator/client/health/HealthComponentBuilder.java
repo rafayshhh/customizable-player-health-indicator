@@ -11,8 +11,10 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 
 /**
  * Formats HealthInfo into rich, styled Component instances based on active preset.
@@ -62,6 +64,31 @@ public class HealthComponentBuilder {
 	public static final TextColor TIER_4 = TextColor.fromRgb(0x00FFFF); // Diamond Aqua (61-80 HP)
 	public static final TextColor TIER_5 = TextColor.fromRgb(0xFF55FF); // Ender Magenta (81-100+ HP)
 
+	private static final int MAX_RENDER_CACHE_SIZE = 256;
+
+	private record RenderCacheKey(
+		float health,
+		float maxHealth,
+		float absorption,
+		HealthPreset preset,
+		HeartTextureStyle heartTexture,
+		boolean showAbsorption,
+		boolean colorGrading
+	) {}
+
+	private static final ThreadLocal<Map<RenderCacheKey, List<Component>>> RENDER_CACHE = ThreadLocal.withInitial(
+		() -> new LinkedHashMap<>(64, 0.75f, true) {
+			@Override
+			protected boolean removeEldestEntry(Map.Entry<RenderCacheKey, List<Component>> eldest) {
+				return size() > MAX_RENDER_CACHE_SIZE;
+			}
+		}
+	);
+
+	public static void clearCache() {
+		RENDER_CACHE.get().clear();
+	}
+
 	public static Component build(HealthInfo info, HealthPreset preset, CustomizableHealthConfig config) {
 		if (info == null) {
 			return Component.empty();
@@ -82,15 +109,37 @@ public class HealthComponentBuilder {
 	 * For other presets, returns a single-element list.
 	 */
 	public static List<Component> buildRows(HealthInfo info, HealthPreset preset, CustomizableHealthConfig config) {
-		if (info == null) {
+		if (info == null || preset == null || config == null) {
 			return List.of();
 		}
+
+		RenderCacheKey key = new RenderCacheKey(
+			info.health(),
+			info.maxHealth(),
+			info.absorption(),
+			preset,
+			config.heartTexture,
+			config.showAbsorption,
+			config.colorGrading
+		);
+
+		Map<RenderCacheKey, List<Component>> cache = RENDER_CACHE.get();
+		List<Component> cached = cache.get(key);
+		if (cached != null) {
+			return cached;
+		}
+
+		List<Component> built;
 		if (preset == HealthPreset.HEARTS) {
-			return buildHeartRows(info, config);
+			built = buildHeartRows(info, config);
 		} else {
 			Component single = build(info, preset, config);
-			return single.getString().isEmpty() ? List.of() : List.of(single);
+			built = single.getString().isEmpty() ? List.of() : List.of(single);
 		}
+
+		List<Component> immutable = built.isEmpty() ? List.of() : Collections.unmodifiableList(built);
+		cache.put(key, immutable);
+		return immutable;
 	}
 
 	/**
@@ -124,16 +173,18 @@ public class HealthComponentBuilder {
 			return List.of();
 		}
 
-		float health = Math.max(0.0f, info.health());
-		float maxHealth = Math.max(1.0f, info.maxHealth());
-		float absorption = (config.showAbsorption && info.hasAbsorption()) ? info.absorption() : 0.0f;
+		float health = Float.isFinite(info.health()) ? Math.max(0.0f, info.health()) : 0.0f;
+		float maxHealth = Float.isFinite(info.maxHealth()) ? Math.max(1.0f, info.maxHealth()) : 1.0f;
+		float absorption = (config.showAbsorption && info.hasAbsorption() && Float.isFinite(info.absorption())) ? info.absorption() : 0.0f;
 
-		int fullHearts = (int) (health / 2.0f);
-		boolean halfHeart = (health % 2.0f) >= 0.5f;
-		int totalContainers = Math.max(10, (int) Math.ceil(maxHealth / 2.0f));
+		int totalHalfHearts = (int) Math.ceil(health);
+		int fullHearts = totalHalfHearts / 2;
+		boolean halfHeart = (totalHalfHearts % 2) == 1;
+		int totalContainers = Math.max(1, (int) Math.ceil(maxHealth / 2.0f));
 
-		int goldFullHearts = (int) (absorption / 2.0f);
-		boolean goldHalfHeart = (absorption % 2.0f) >= 0.5f;
+		int totalAbsHalfHearts = (int) Math.ceil(absorption);
+		int goldFullHearts = totalAbsHalfHearts / 2;
+		boolean goldHalfHeart = (totalAbsHalfHearts % 2) == 1;
 
 		boolean useTextured = config.heartTexture != HeartTextureStyle.UNICODE;
 		boolean isHardcore = config.heartTexture == HeartTextureStyle.HARDCORE;
@@ -142,7 +193,7 @@ public class HealthComponentBuilder {
 		String halfGlyph = isHardcore ? SPRITE_HC_HALF : SPRITE_HALF;
 		String containerGlyph = isHardcore ? SPRITE_HC_CONTAINER : SPRITE_CONTAINER;
 
-		// 1. Collect all heart tokens in order: Red Hearts -> Absorption Hearts -> Empty Containers
+		// 1. Collect all heart tokens in order: Red Hearts -> Empty Containers -> Absorption Hearts
 		List<Component> slotComponents = new ArrayList<>();
 
 		// 1a. Full and half red hearts
@@ -161,7 +212,20 @@ public class HealthComponentBuilder {
 			}
 		}
 
-		// 1b. Golden Apple Absorption hearts
+		// 1b. Empty containers (fill remaining base maxHealth capacity up to totalContainers)
+		int filledBase = slotComponents.size();
+		if (filledBase < totalContainers) {
+			int emptyCount = totalContainers - filledBase;
+			for (int i = 0; i < emptyCount; i++) {
+				if (useTextured) {
+					slotComponents.add(Component.literal(containerGlyph).withStyle(HEART_STYLE));
+				} else {
+					slotComponents.add(Component.literal("❤").withStyle(Style.EMPTY.withColor(COLOR_EMPTY)));
+				}
+			}
+		}
+
+		// 1c. Golden Apple Absorption hearts
 		for (int i = 0; i < goldFullHearts; i++) {
 			if (useTextured) {
 				slotComponents.add(Component.literal(SPRITE_ABS_FULL).withStyle(HEART_STYLE));
@@ -174,19 +238,6 @@ public class HealthComponentBuilder {
 				slotComponents.add(Component.literal(SPRITE_ABS_HALF).withStyle(HEART_STYLE));
 			} else {
 				slotComponents.add(Component.literal("❤").withStyle(Style.EMPTY.withColor(COLOR_ABSORPTION)));
-			}
-		}
-
-		// 1c. Empty containers (fill remaining capacity up to totalContainers)
-		int filled = slotComponents.size();
-		if (filled < totalContainers) {
-			int emptyCount = totalContainers - filled;
-			for (int i = 0; i < emptyCount; i++) {
-				if (useTextured) {
-					slotComponents.add(Component.literal(containerGlyph).withStyle(HEART_STYLE));
-				} else {
-					slotComponents.add(Component.literal("❤").withStyle(Style.EMPTY.withColor(COLOR_EMPTY)));
-				}
 			}
 		}
 
@@ -393,12 +444,17 @@ public class HealthComponentBuilder {
 	}
 
 	public static String formatNumber(float val) {
+		if (!Float.isFinite(val)) {
+			return "0";
+		}
 		int rounded = Math.round(val);
 		if (Math.abs(val - rounded) < 0.05f) {
 			return Integer.toString(rounded);
 		}
 		// Fast single-decimal formatting avoiding String.format parser and allocation overhead
 		int tenths = Math.round(val * 10.0f);
-		return (tenths / 10) + "." + Math.abs(tenths % 10);
+		String sign = tenths < 0 ? "-" : "";
+		int absTenths = Math.abs(tenths);
+		return sign + (absTenths / 10) + "." + (absTenths % 10);
 	}
 }
