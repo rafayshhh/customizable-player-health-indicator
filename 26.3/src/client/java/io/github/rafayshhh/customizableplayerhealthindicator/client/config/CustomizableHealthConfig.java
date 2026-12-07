@@ -45,6 +45,12 @@ public class CustomizableHealthConfig {
 	public boolean showSelf = false;
 	public boolean hideWhenSneaking = true;
 	public float maxDistance = 32.0f;
+	public float indicatorScale = 1.0f;
+	public int barWidth = 10;
+	public float barHeight = 1.0f;
+	public boolean showBarPercentage = false;
+	public boolean animationsEnabled = true;
+	public float animationSpeed = 10.0f;
 	public boolean colorGrading = true;
 	public boolean scoreboardFallback = true;
 
@@ -57,6 +63,12 @@ public class CustomizableHealthConfig {
 	private transient boolean lastSavedShowSelf = false;
 	private transient boolean lastSavedHideWhenSneaking = true;
 	private transient float lastSavedMaxDistance = 32.0f;
+	private transient float lastSavedIndicatorScale = 1.0f;
+	private transient int lastSavedBarWidth = 10;
+	private transient float lastSavedBarHeight = 1.0f;
+	private transient boolean lastSavedShowBarPercentage = false;
+	private transient boolean lastSavedAnimationsEnabled = true;
+	private transient float lastSavedAnimationSpeed = 10.0f;
 	private transient boolean lastSavedColorGrading = true;
 	private transient boolean lastSavedScoreboardFallback = true;
 	private transient boolean isInitialized = false;
@@ -121,6 +133,12 @@ public class CustomizableHealthConfig {
 		loaded.lastSavedShowSelf = loaded.showSelf;
 		loaded.lastSavedHideWhenSneaking = loaded.hideWhenSneaking;
 		loaded.lastSavedMaxDistance = loaded.maxDistance;
+		loaded.lastSavedIndicatorScale = loaded.indicatorScale;
+		loaded.lastSavedBarWidth = loaded.barWidth;
+		loaded.lastSavedBarHeight = loaded.barHeight;
+		loaded.lastSavedShowBarPercentage = loaded.showBarPercentage;
+		loaded.lastSavedAnimationsEnabled = loaded.animationsEnabled;
+		loaded.lastSavedAnimationSpeed = loaded.animationSpeed;
 		loaded.lastSavedColorGrading = loaded.colorGrading;
 		loaded.lastSavedScoreboardFallback = loaded.scoreboardFallback;
 		loaded.isInitialized = true;
@@ -148,6 +166,12 @@ public class CustomizableHealthConfig {
 			&& instance.showSelf == instance.lastSavedShowSelf
 			&& instance.hideWhenSneaking == instance.lastSavedHideWhenSneaking
 			&& Math.abs(instance.maxDistance - instance.lastSavedMaxDistance) < 0.01f
+			&& Math.abs(instance.indicatorScale - instance.lastSavedIndicatorScale) < 0.001f
+			&& instance.barWidth == instance.lastSavedBarWidth
+			&& Math.abs(instance.barHeight - instance.lastSavedBarHeight) < 0.001f
+			&& instance.showBarPercentage == instance.lastSavedShowBarPercentage
+			&& instance.animationsEnabled == instance.lastSavedAnimationsEnabled
+			&& Math.abs(instance.animationSpeed - instance.lastSavedAnimationSpeed) < 0.01f
 			&& instance.colorGrading == instance.lastSavedColorGrading
 			&& instance.scoreboardFallback == instance.lastSavedScoreboardFallback) {
 			return;
@@ -179,6 +203,12 @@ public class CustomizableHealthConfig {
 			target.lastSavedShowSelf = target.showSelf;
 			target.lastSavedHideWhenSneaking = target.hideWhenSneaking;
 			target.lastSavedMaxDistance = target.maxDistance;
+			target.lastSavedIndicatorScale = target.indicatorScale;
+			target.lastSavedBarWidth = target.barWidth;
+			target.lastSavedBarHeight = target.barHeight;
+			target.lastSavedShowBarPercentage = target.showBarPercentage;
+			target.lastSavedAnimationsEnabled = target.animationsEnabled;
+			target.lastSavedAnimationSpeed = target.animationSpeed;
 			target.lastSavedColorGrading = target.colorGrading;
 			target.lastSavedScoreboardFallback = target.scoreboardFallback;
 			target.isInitialized = true;
@@ -208,6 +238,41 @@ public class CustomizableHealthConfig {
 			float clamped = Math.clamp(config.maxDistance, 8.0f, 64.0f);
 			if (clamped != config.maxDistance) {
 				config.maxDistance = clamped;
+				modified = true;
+			}
+		}
+		if (!Float.isFinite(config.indicatorScale)) {
+			config.indicatorScale = 1.0f;
+			modified = true;
+		} else {
+			float clamped = Math.clamp(config.indicatorScale, 0.5f, 2.0f);
+			if (clamped != config.indicatorScale) {
+				config.indicatorScale = clamped;
+				modified = true;
+			}
+		}
+		int clampedWidth = Math.clamp(config.barWidth, 6, 20);
+		if (clampedWidth != config.barWidth) {
+			config.barWidth = clampedWidth;
+			modified = true;
+		}
+		if (!Float.isFinite(config.barHeight)) {
+			config.barHeight = 1.0f;
+			modified = true;
+		} else {
+			float clamped = Math.clamp(config.barHeight, 0.5f, 2.0f);
+			if (clamped != config.barHeight) {
+				config.barHeight = clamped;
+				modified = true;
+			}
+		}
+		if (!Float.isFinite(config.animationSpeed)) {
+			config.animationSpeed = 10.0f;
+			modified = true;
+		} else {
+			float clamped = Math.clamp(config.animationSpeed, 1.0f, 20.0f);
+			if (clamped != config.animationSpeed) {
+				config.animationSpeed = clamped;
 				modified = true;
 			}
 		}

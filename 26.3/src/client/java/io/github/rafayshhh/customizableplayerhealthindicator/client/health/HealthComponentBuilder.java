@@ -73,7 +73,9 @@ public class HealthComponentBuilder {
 		HealthPreset preset,
 		HeartTextureStyle heartTexture,
 		boolean showAbsorption,
-		boolean colorGrading
+		boolean colorGrading,
+		int barWidth,
+		boolean showBarPercentage
 	) {}
 
 	private static final ThreadLocal<Map<RenderCacheKey, List<Component>>> RENDER_CACHE = ThreadLocal.withInitial(
@@ -120,7 +122,9 @@ public class HealthComponentBuilder {
 			preset,
 			config.heartTexture,
 			config.showAbsorption,
-			config.colorGrading
+			config.colorGrading,
+			preset == HealthPreset.BAR ? Math.clamp(config.barWidth, 6, 20) : 10,
+			preset == HealthPreset.BAR && config.showBarPercentage
 		);
 
 		Map<RenderCacheKey, List<Component>> cache = RENDER_CACHE.get();
@@ -309,7 +313,7 @@ public class HealthComponentBuilder {
 		root.append(getHeartIcon(config, hpColor)).append(Component.literal(" "));
 		root.append(Component.literal("[").withStyle(Style.EMPTY.withColor(COLOR_DIVIDER)));
 
-		int totalSegments = 10;
+		int totalSegments = Math.clamp(config.barWidth, 6, 20);
 		int filledSegments = Math.round(info.percentage() * totalSegments);
 
 		for (int i = 0; i < totalSegments; i++) {
@@ -331,6 +335,11 @@ public class HealthComponentBuilder {
 		root.append(Component.literal(formatNumber(info.health())).withStyle(Style.EMPTY.withColor(hpColor).withBold(true)));
 		root.append(Component.literal("/").withStyle(Style.EMPTY.withColor(COLOR_DIVIDER)));
 		root.append(Component.literal(formatNumber(info.maxHealth())).withStyle(Style.EMPTY.withColor(COLOR_MAX_HP)));
+
+		if (config.showBarPercentage) {
+			int pct = Math.round(info.healthPercentage() * 100.0f);
+			root.append(Component.literal(" (" + pct + "%)").withStyle(Style.EMPTY.withColor(COLOR_MUTED_TAG)));
+		}
 
 		if (config.showAbsorption && info.hasAbsorption()) {
 			root.append(Component.literal(" (+" + formatNumber(info.absorption()) + " "));

@@ -28,11 +28,14 @@ public class AvatarRendererMixin {
 		at = @At("TAIL")
 	)
 	private void onExtractRenderState(Avatar entity, AvatarRenderState state, float tickDelta, CallbackInfo ci) {
+		HealthRenderStateAccessor accessor = (HealthRenderStateAccessor) state;
 		if (CustomizableHealthConfig.get().enabled) {
 			HealthInfo info = HealthTracker.extract(entity);
-			((HealthRenderStateAccessor) state).cphi$setHealthInfo(info);
+			accessor.cphi$setHealthInfo(info);
+			accessor.cphi$setPlayerUuid(entity != null ? entity.getUUID() : null);
 		} else {
-			((HealthRenderStateAccessor) state).cphi$setHealthInfo(null);
+			accessor.cphi$setHealthInfo(null);
+			accessor.cphi$setPlayerUuid(null);
 		}
 	}
 

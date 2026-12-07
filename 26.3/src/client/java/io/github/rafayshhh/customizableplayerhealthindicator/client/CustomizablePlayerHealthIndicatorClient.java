@@ -2,6 +2,7 @@ package io.github.rafayshhh.customizableplayerhealthindicator.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -11,6 +12,7 @@ import io.github.rafayshhh.customizableplayerhealthindicator.client.config.Healt
 import io.github.rafayshhh.customizableplayerhealthindicator.client.config.HeartTextureStyle;
 import io.github.rafayshhh.customizableplayerhealthindicator.client.config.IndicatorPosition;
 import io.github.rafayshhh.customizableplayerhealthindicator.client.gui.CustomizableHealthConfigScreen;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.health.HealthAnimator;
 import io.github.rafayshhh.customizableplayerhealthindicator.client.health.HealthComponentBuilder;
 import io.github.rafayshhh.customizableplayerhealthindicator.client.health.HealthTracker;
 import net.fabricmc.api.ClientModInitializer;
@@ -93,12 +95,14 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 		// 4. Register cache lifecycle cleanup hooks
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			HealthTracker.clearCache();
+			HealthAnimator.clearCache();
 			HealthComponentBuilder.clearCache();
 		});
 
 		ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
 			if (entity instanceof Avatar) {
 				HealthTracker.evict(entity.getUUID());
+				HealthAnimator.evict(entity.getUUID());
 			}
 		});
 
@@ -357,6 +361,82 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 								})
 						)
 				)
+				.then(
+					ClientCommands.literal("scale")
+						.then(
+							ClientCommands.argument("scale", FloatArgumentType.floatArg(0.5f, 2.0f))
+								.executes(context -> {
+									float scale = FloatArgumentType.getFloat(context, "scale");
+									CustomizableHealthConfig config = CustomizableHealthConfig.get();
+									config.indicatorScale = scale;
+									CustomizableHealthConfig.save();
+									context.getSource().sendFeedback(
+										Component.translatable("customizable-player-health-indicator.command.scale_changed", String.format(Locale.ROOT, "%.2f", scale))
+											.withStyle(ChatFormatting.GREEN)
+									);
+									return 1;
+								})
+						)
+				)
+				.then(
+					ClientCommands.literal("barwidth")
+						.then(
+							ClientCommands.argument("segments", IntegerArgumentType.integer(6, 20))
+								.executes(context -> {
+									int width = IntegerArgumentType.getInteger(context, "segments");
+									CustomizableHealthConfig config = CustomizableHealthConfig.get();
+									config.barWidth = width;
+									CustomizableHealthConfig.save();
+									context.getSource().sendFeedback(
+										Component.translatable("customizable-player-health-indicator.command.bar_width_changed", width)
+											.withStyle(ChatFormatting.GREEN)
+									);
+									return 1;
+								})
+						)
+				)
+				.then(
+					ClientCommands.literal("barheight")
+						.then(
+							ClientCommands.argument("height", FloatArgumentType.floatArg(0.5f, 2.0f))
+								.executes(context -> {
+									float height = FloatArgumentType.getFloat(context, "height");
+									CustomizableHealthConfig config = CustomizableHealthConfig.get();
+									config.barHeight = height;
+									CustomizableHealthConfig.save();
+									context.getSource().sendFeedback(
+										Component.translatable("customizable-player-health-indicator.command.bar_height_changed", String.format(Locale.ROOT, "%.2f", height))
+											.withStyle(ChatFormatting.GREEN)
+									);
+									return 1;
+								})
+						)
+				)
+				.then(createToggleSubcommand("percentage", "customizable-player-health-indicator.command.bar_percentage_status",
+					config -> config.showBarPercentage = !config.showBarPercentage,
+					(config, val) -> config.showBarPercentage = val,
+					config -> config.showBarPercentage))
+				.then(createToggleSubcommand("animations", "customizable-player-health-indicator.command.animations_status",
+					config -> config.animationsEnabled = !config.animationsEnabled,
+					(config, val) -> config.animationsEnabled = val,
+					config -> config.animationsEnabled))
+				.then(
+					ClientCommands.literal("animspeed")
+						.then(
+							ClientCommands.argument("speed", FloatArgumentType.floatArg(1.0f, 20.0f))
+								.executes(context -> {
+									float speed = FloatArgumentType.getFloat(context, "speed");
+									CustomizableHealthConfig config = CustomizableHealthConfig.get();
+									config.animationSpeed = speed;
+									CustomizableHealthConfig.save();
+									context.getSource().sendFeedback(
+										Component.translatable("customizable-player-health-indicator.command.animation_speed_changed", String.format(Locale.ROOT, "%.1f", speed))
+											.withStyle(ChatFormatting.GREEN)
+									);
+									return 1;
+								})
+						)
+				)
 				.then(createToggleSubcommand("absorption", "customizable-player-health-indicator.command.absorption_status",
 					config -> config.showAbsorption = !config.showAbsorption,
 					(config, val) -> config.showAbsorption = val,
@@ -396,6 +476,12 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 							config.showSelf = false;
 							config.hideWhenSneaking = true;
 							config.maxDistance = 32.0f;
+							config.indicatorScale = 1.0f;
+							config.barWidth = 10;
+							config.barHeight = 1.0f;
+							config.showBarPercentage = false;
+							config.animationsEnabled = true;
+							config.animationSpeed = 10.0f;
 							config.colorGrading = true;
 							config.scoreboardFallback = true;
 							CustomizableHealthConfig.save();
@@ -425,6 +511,10 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 		source.sendFeedback(Component.literal(" - Position: ").withStyle(ChatFormatting.GRAY).append(config.position.getDisplayName().copy().withStyle(ChatFormatting.YELLOW)));
 		source.sendFeedback(Component.literal(" - Texture: ").withStyle(ChatFormatting.GRAY).append(config.heartTexture.getDisplayName().copy().withStyle(ChatFormatting.YELLOW)));
 		source.sendFeedback(Component.literal(" - Distance: ").withStyle(ChatFormatting.GRAY).append(Component.literal(Math.round(config.maxDistance) + "m").withStyle(ChatFormatting.YELLOW)));
+		source.sendFeedback(Component.literal(" - Scale: ").withStyle(ChatFormatting.GRAY).append(Component.literal(String.format(Locale.ROOT, "%.2fx", config.indicatorScale)).withStyle(ChatFormatting.YELLOW)));
+		source.sendFeedback(Component.literal(" - Bar Size: ").withStyle(ChatFormatting.GRAY).append(Component.literal(config.barWidth + "x" + String.format(Locale.ROOT, "%.2f", config.barHeight)).withStyle(ChatFormatting.YELLOW)));
+		source.sendFeedback(Component.literal(" - Bar Percentage: ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.showBarPercentage)));
+		source.sendFeedback(Component.literal(" - Animations: ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.animationsEnabled)).append(Component.literal(" (" + Math.round(config.animationSpeed) + ")").withStyle(ChatFormatting.GRAY)));
 		source.sendFeedback(Component.literal(" - Absorption: ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.showAbsorption)));
 		source.sendFeedback(Component.literal(" - Hide Sneaking: ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.hideWhenSneaking)));
 		source.sendFeedback(Component.literal(" - Show Self (F5): ").withStyle(ChatFormatting.GRAY).append(formatStatus(config.showSelf)));
@@ -440,6 +530,12 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 		addHelpLine(source, "/" + commandName + " position <above|below>", "Set position above or below nametag");
 		addHelpLine(source, "/" + commandName + " texture <vanilla|hardcore|unicode>", "Set heart texture style");
 		addHelpLine(source, "/" + commandName + " distance <8-64>", "Set max render distance in blocks");
+		addHelpLine(source, "/" + commandName + " scale <0.5-2.0>", "Set indicator scale");
+		addHelpLine(source, "/" + commandName + " barwidth <6-20>", "Set health bar width in segments");
+		addHelpLine(source, "/" + commandName + " barheight <0.5-2.0>", "Set health bar height scale");
+		addHelpLine(source, "/" + commandName + " percentage [on|off]", "Toggle bar percentage display");
+		addHelpLine(source, "/" + commandName + " animations [on|off]", "Toggle smooth health animations");
+		addHelpLine(source, "/" + commandName + " animspeed <1-20>", "Set animation speed");
 		addHelpLine(source, "/" + commandName + " absorption [on|off]", "Toggle golden apple absorption");
 		addHelpLine(source, "/" + commandName + " sneaking [on|off]", "Toggle hide when sneaking");
 		addHelpLine(source, "/" + commandName + " self [on|off]", "Toggle show self in third-person");

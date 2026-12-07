@@ -2,7 +2,9 @@ package io.github.rafayshhh.customizableplayerhealthindicator.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.rafayshhh.customizableplayerhealthindicator.client.config.CustomizableHealthConfig;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.config.HealthPreset;
 import io.github.rafayshhh.customizableplayerhealthindicator.client.config.IndicatorPosition;
+import io.github.rafayshhh.customizableplayerhealthindicator.client.health.HealthAnimator;
 import io.github.rafayshhh.customizableplayerhealthindicator.client.health.HealthComponentBuilder;
 import io.github.rafayshhh.customizableplayerhealthindicator.client.health.HealthInfo;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -47,7 +49,8 @@ public class HealthRenderer {
 			return;
 		}
 
-		List<Component> rows = HealthComponentBuilder.buildRows(info, config.preset, config);
+		HealthInfo displayInfo = HealthAnimator.animate(accessor.cphi$getPlayerUuid(), info, config);
+		List<Component> rows = HealthComponentBuilder.buildRows(displayInfo, config.preset, config);
 		if (rows.isEmpty()) {
 			return;
 		}
@@ -61,13 +64,19 @@ public class HealthRenderer {
 
 		int yOffset = state.showExtraEars ? -10 : 0;
 
+		float scaleX = Float.isFinite(config.indicatorScale) ? Math.clamp(config.indicatorScale, 0.5f, 2.0f) : 1.0f;
+		float barHeightScale = (config.preset == HealthPreset.BAR && Float.isFinite(config.barHeight))
+			? Math.clamp(config.barHeight, 0.5f, 2.0f)
+			: 1.0f;
+		float scaleY = scaleX * barHeightScale;
+
 		// Calculate vertical offset relative to name tag
 		float extraY = 0.0f;
 		if (state.nameTag != null || state.scoreText != null) {
 			if (config.position == IndicatorPosition.ABOVE_NAME) {
 				extraY = (state.scoreText != null && state.nameTag != null ? 2 : 1) * LINE_HEIGHT_OFFSET;
 			} else {
-				extraY = -LINE_HEIGHT_OFFSET;
+				extraY = -LINE_HEIGHT_OFFSET * scaleY;
 			}
 		}
 
@@ -76,9 +85,15 @@ public class HealthRenderer {
 
 			poseStack.pushPose();
 
-			float rowY = extraY + (config.position == IndicatorPosition.ABOVE_NAME ? i : -i) * LINE_HEIGHT_OFFSET;
+			float rowY = extraY + (config.position == IndicatorPosition.ABOVE_NAME ? i : -i) * LINE_HEIGHT_OFFSET * scaleY;
 			if (rowY != 0.0f) {
 				poseStack.translate(0.0f, rowY, 0.0f);
+			}
+
+			if (scaleX != 1.0f || scaleY != 1.0f) {
+				poseStack.translate((float) attachment.x, (float) attachment.y, (float) attachment.z);
+				poseStack.scale(scaleX, scaleY, scaleX);
+				poseStack.translate((float) -attachment.x, (float) -attachment.y, (float) -attachment.z);
 			}
 
 			submitNodeCollector.submitNameTag(
