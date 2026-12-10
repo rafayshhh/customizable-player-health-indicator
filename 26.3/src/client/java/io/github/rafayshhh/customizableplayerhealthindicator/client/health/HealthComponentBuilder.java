@@ -181,12 +181,12 @@ public class HealthComponentBuilder {
 		float maxHealth = Float.isFinite(info.maxHealth()) ? Math.max(1.0f, info.maxHealth()) : 1.0f;
 		float absorption = (config.showAbsorption && info.hasAbsorption() && Float.isFinite(info.absorption())) ? info.absorption() : 0.0f;
 
-		int totalHalfHearts = (int) Math.ceil(health);
+		int totalHalfHearts = (int) Math.ceil(health - 0.0001f);
 		int fullHearts = totalHalfHearts / 2;
 		boolean halfHeart = (totalHalfHearts % 2) == 1;
 		int totalContainers = Math.max(1, (int) Math.ceil(maxHealth / 2.0f));
 
-		int totalAbsHalfHearts = (int) Math.ceil(absorption);
+		int totalAbsHalfHearts = (int) Math.ceil(absorption - 0.0001f);
 		int goldFullHearts = totalAbsHalfHearts / 2;
 		boolean goldHalfHeart = (totalAbsHalfHearts % 2) == 1;
 

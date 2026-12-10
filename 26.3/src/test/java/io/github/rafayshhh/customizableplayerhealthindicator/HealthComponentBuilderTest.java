@@ -161,6 +161,16 @@ class HealthComponentBuilderTest {
 	}
 
 	@Test
+	void testFractionalHealthRoundsUpToVisibleHalfHearts() {
+		HealthInfo tiny = HealthInfo.of(0.2f, 20.0f, 0.0f);
+		String tinyRow = HealthComponentBuilder.buildRows(tiny, HealthPreset.HEARTS, config).get(0).getString();
+		assertTrue(tinyRow.startsWith(HealthComponentBuilder.SPRITE_HALF), "Any positive sub-heart health should remain visible");
+
+		HealthInfo absorption = HealthInfo.of(20.0f, 20.0f, 0.2f);
+		String secondRow = HealthComponentBuilder.buildRows(absorption, HealthPreset.HEARTS, config).get(1).getString();
+		assertTrue(secondRow.startsWith(HealthComponentBuilder.SPRITE_ABS_HALF), "Any positive sub-heart absorption should remain visible");
+	}
+	@Test
 	void testComponentCacheHitsAndInvalidation() {
 		HealthInfo info = HealthInfo.of(20.0f, 20.0f, 0.0f);
 		List<Component> first = HealthComponentBuilder.buildRows(info, HealthPreset.HEARTS, config);
