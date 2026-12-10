@@ -456,14 +456,17 @@ public class HealthComponentBuilder {
 		if (!Float.isFinite(val)) {
 			return "0";
 		}
-		int rounded = Math.round(val);
-		if (Math.abs(val - rounded) < 0.05f) {
-			return Integer.toString(rounded);
+		if (Math.abs(val) < 2_000_000.0f) {
+			int rounded = Math.round(val);
+			if (Math.abs(val - rounded) < 0.05f) {
+				return Integer.toString(rounded);
+			}
+			int tenths = Math.round(val * 10.0f);
+			String sign = tenths < 0 ? "-" : "";
+			int absTenths = Math.abs(tenths);
+			return sign + (absTenths / 10) + "." + (absTenths % 10);
 		}
-		// Fast single-decimal formatting avoiding String.format parser and allocation overhead
-		int tenths = Math.round(val * 10.0f);
-		String sign = tenths < 0 ? "-" : "";
-		int absTenths = Math.abs(tenths);
-		return sign + (absTenths / 10) + "." + (absTenths % 10);
+		// Large finite values are already well above display precision and need no decimal conversion.
+		return Long.toString(Math.round((double) val));
 	}
 }

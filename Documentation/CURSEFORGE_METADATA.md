@@ -95,11 +95,11 @@ Aliases: `/cphi`, `/healthindicators`, `/phi`, `/customhealth`
 
 - **Minecraft Version**: 26.3 Snapshot
 - **Java Runtime**: Java 25
-- **Mod Loader**: Fabric Loader 0.18.4+
+- **Mod Loader**: Fabric Loader 0.20.1+
 - **Fabric API**: Required
 - **Mod Menu**: Supported (Optional)
 
-Place `customizable-player-health-indicator-1.0.0.jar` into your `.minecraft/mods` directory and launch the game.
+Place `customizable-player-health-indicator-1.0.0+mc26.3.jar` into your `.minecraft/mods` directory and launch the game.
 ```
 
 ---
@@ -187,12 +187,12 @@ CurseForge's rich-text editor also accepts standard HTML. Copy the snippet below
 <ul>
   <li><strong>Minecraft Version:</strong> 26.3 Snapshot</li>
   <li><strong>Java Runtime:</strong> Java 25</li>
-  <li><strong>Mod Loader:</strong> Fabric Loader 0.18.4+</li>
+  <li><strong>Mod Loader:</strong> Fabric Loader 0.20.1+</li>
   <li><strong>Fabric API:</strong> Required</li>
   <li><strong>Mod Menu:</strong> Supported (Optional)</li>
 </ul>
 
-<p>Simply drop <code>customizable-player-health-indicator-1.0.0.jar</code> into your <code>.minecraft/mods</code> folder and launch the game!</p>
+<p>Simply drop <code>customizable-player-health-indicator-1.0.0+mc26.3.jar</code> into your <code>.minecraft/mods</code> folder and launch the game!</p>
 ```
 
 ---
@@ -201,23 +201,25 @@ CurseForge's rich-text editor also accepts standard HTML. Copy the snippet below
 
 When uploading your `.jar` file to CurseForge:
 
-- **File to Upload**: `26.3/build/libs/customizable-player-health-indicator-1.0.0.jar`
-- **Display Name**: `Customizable Player Health Indicator v1.0.0 (Fabric 26.3)`
+- **File to Upload**: `26.3/build/libs/customizable-player-health-indicator-1.0.0+mc26.3.jar`
+- **Display Name**: `Customizable Player Health Indicator 1.0.0 (Fabric 26.3)`
 - **Release Type**: `Release`
 - **Supported Minecraft Versions**: Select `26.3` (or latest snapshot)
 - **Mod Loaders**: Select `Fabric`
 - **Java Version**: `Java 25`
 - **Changelog**:
   ```markdown
-  ### Customizable Player Health Indicator v1.0.0 (Minecraft 26.3)
+  ### Customizable Player Health Indicator 1.0.0 for Minecraft 26.3 (Fabric)
   
-  - Initial public release!
-  - Stacked Multi-Row Hearts (10 hearts per row) with left-aligned columns for high-health Lifesteal players.
-  - Authentic 9x9 vanilla HUD heart sprites with specular highlights.
-  - 5 High-Contrast Visual Presets (Classic Hearts, Compact, Health Bar, Minimal Numeric, Lifesteal).
-  - Full Golden Apple (+4 HP) and Enchanted Golden Apple (+16 HP) absorption tracking.
-  - Unclamped health support and adaptive max-health memory cache for Lifesteal SMPs.
-  - Throttled scoreboard fallback for public competitive servers.
-  - In-game responsive 2-column settings menu (Mod Menu compatible).
-  - Keybindings (F12, 0) and full client command suite (/cphi, /healthindicators, /phi, /customhealth).
+  - Fixed health and absorption rendering for fractional half-heart values.
+  - Corrected negative and large-value health number formatting.
+  - Improved scoreboard health fallback for servers that mask entity health.
+  - Bounded animation cache growth and clear cached player state on world join.
+  - Requires Fabric Loader 0.20.1+ and Java 25; Fabric API required, Mod Menu optional.
   ```
+
+## Release Tag
+
+- Mod version: `1.0.0+mc26.3`
+- Git tag: `v1.0.0+mc26.3`
+- File display name: `Customizable Player Health Indicator 1.0.0 (Fabric 26.3)`

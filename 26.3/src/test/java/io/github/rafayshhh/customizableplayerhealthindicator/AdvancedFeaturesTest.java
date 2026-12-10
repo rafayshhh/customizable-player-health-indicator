@@ -74,6 +74,16 @@ class AdvancedFeaturesTest {
 	}
 
 	@Test
+	void testAnimatorCacheRemainsBounded() {
+		CustomizableHealthConfig config = new CustomizableHealthConfig();
+		config.animationsEnabled = true;
+		for (int i = 0; i < 510; i++) {
+			HealthAnimator.animateAt(new UUID(0L, i + 1L), HealthInfo.of(20.0f, 20.0f, 0.0f), config, i);
+		}
+		assertTrue(HealthAnimator.getCacheSize() <= 500);
+	}
+
+	@Test
 	void testBackwardCompatibleConfigAndValidation(@TempDir Path tempDir) throws Exception {
 		Path configPath = tempDir.resolve("customizable-player-health-indicator.json");
 		// Old config without new fields

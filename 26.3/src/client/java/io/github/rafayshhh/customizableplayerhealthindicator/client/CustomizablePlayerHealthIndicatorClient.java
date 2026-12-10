@@ -106,6 +106,12 @@ public class CustomizablePlayerHealthIndicatorClient implements ClientModInitial
 			}
 		});
 
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+			HealthTracker.clearCache();
+			HealthAnimator.clearCache();
+			HealthComponentBuilder.clearCache();
+		});
+
 		CustomizablePlayerHealthIndicator.LOGGER.info("Initialized {} (Fabric 26.3)", CustomizablePlayerHealthIndicator.MOD_NAME);
 	}
 

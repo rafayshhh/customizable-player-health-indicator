@@ -68,10 +68,9 @@ public class HealthTracker {
 		if (!dying && CustomizableHealthConfig.get().scoreboardFallback && mc.level != null) {
 			Float scoreboardHealth = getScoreboardHealth(mc.level.getScoreboard(), entity);
 			if (scoreboardHealth != null && Float.isFinite(scoreboardHealth) && scoreboardHealth > 0.0f) {
-				// Use scoreboard health if raw entity health is masked, default 20.0f, or higher
-				if (health <= 0.0f || health == 20.0f || scoreboardHealth > health) {
-					health = scoreboardHealth;
-				}
+				// A score from the selected health objective is authoritative, including when
+				// servers mask entity health to a fixed value other than vanilla's 20 HP.
+				health = scoreboardHealth;
 			}
 		}
 

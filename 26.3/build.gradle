@@ -31,7 +31,6 @@ dependencies {
 
 	// Mod Menu (optional dependency, included at dev runtime for testing)
 	clientCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
-	clientRuntimeOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 
 	// Unit testing
 	testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"

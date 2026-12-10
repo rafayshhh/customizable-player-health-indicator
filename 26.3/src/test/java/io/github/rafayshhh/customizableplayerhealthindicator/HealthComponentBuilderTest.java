@@ -144,6 +144,8 @@ class HealthComponentBuilderTest {
 
 		assertEquals("0", HealthComponentBuilder.formatNumber(Float.NaN));
 		assertEquals("-0.3", HealthComponentBuilder.formatNumber(-0.3f));
+		assertEquals("-1.2", HealthComponentBuilder.formatNumber(-1.2f));
+		assertEquals("2147483648", HealthComponentBuilder.formatNumber(2_147_483_648.0f));
 		assertEquals("19.5", HealthComponentBuilder.formatNumber(19.5f));
 	}
 

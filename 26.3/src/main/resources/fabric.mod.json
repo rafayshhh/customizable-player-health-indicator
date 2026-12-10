@@ -18,10 +18,10 @@
 	"entrypoints": {
 		"client": [
 			"io.github.rafayshhh.customizableplayerhealthindicator.client.CustomizablePlayerHealthIndicatorClient"
-		],
-		"modmenu": [
-			"io.github.rafayshhh.customizableplayerhealthindicator.client.integration.ModMenuIntegration"
 		]
+	},
+	"custom": {
+		"modmenu:api": "io.github.rafayshhh.customizableplayerhealthindicator.client.integration.ModMenuIntegration"
 	},
 	"mixins": [
 		{

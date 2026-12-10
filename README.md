@@ -27,7 +27,7 @@
 
 | Minecraft Version | Mod Loader | Java Version | Directory | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **26.3** | Fabric Loader | Java 25+ | [`26.3`](26.3) | Ready for Release |
+| **26.3** | Fabric Loader 0.20.1+ | Java 25+ | [`26.3`](26.3) | Release 1.0.0 (26.3) |
 
 ---
 

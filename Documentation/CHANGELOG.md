@@ -2,6 +2,14 @@
 
 All notable changes to the "Customizable Player Health Indicator" project are documented in this file.
 
+## [1.0.0+mc26.3] - Initial release and bug fixes (Minecraft 26.3)
+
+### Fixed
+- Corrected negative fractional number formatting and prevented overflow for very large finite health values.
+- Applied valid scoreboard health values consistently when servers mask entity health metadata.
+- Kept the health animation cache within its configured limit and cleared player-specific caches on world join.
+- Kept small positive health and absorption values visible as half hearts.
+
 ## [1.0.0] - Initial Public Release (Minecraft 26.3 Snapshot)
 
 ### Highlights:

@@ -41,15 +41,15 @@ public class HealthAnimator {
 			return actual;
 		}
 
-		if (STATES.size() > MAX_ENTRIES) {
-			STATES.clear();
-		}
-
 		float speed = Float.isFinite(config.animationSpeed) ? Math.clamp(config.animationSpeed, 1.0f, 20.0f) : 10.0f;
 
 		AnimatedState state = STATES.get(uuid);
 		if (state == null) {
-			STATES.put(uuid, new AnimatedState(actual.health(), actual.absorption(), actual.maxHealth(), nowNanos));
+			if (STATES.size() >= MAX_ENTRIES) {
+				STATES.clear();
+			}
+			state = new AnimatedState(actual.health(), actual.absorption(), actual.maxHealth(), nowNanos);
+			STATES.put(uuid, state);
 			return actual;
 		}
 
