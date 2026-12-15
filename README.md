@@ -31,6 +31,18 @@
 
 ---
 
+## Install and check the overlay
+
+1. Choose a Minecraft **26.3** instance with Java 25 or later and Fabric Loader 0.20.1 or later.
+2. Put Fabric API for 26.3 and the mod JAR in that instance’s `mods/` folder. Mod Menu is optional. See the [Fabric manifest](26.3/src/main/resources/fabric.mod.json) for dependencies.
+3. Launch the Fabric profile and look at another player on a server that allows health overlays. Press **F12** to toggle the display and **0** to open settings while chat and other screens are closed.
+
+If you also use Customizable Mobs Health Indicator, the two mods share default keys. Assign distinct keys under **Options → Controls → Key Binds** to manage each overlay independently.
+
+## Build from source
+
+From the [26.3](26.3) directory, use JDK 25 and run `.\gradlew.bat build` in PowerShell or `./gradlew build` on macOS or Linux. Look for the mod JAR under `build/libs/`.
+
 ## ✨ Features
 
 - **Authentic 9x9 Pixel-Art Heart Sprites**:
