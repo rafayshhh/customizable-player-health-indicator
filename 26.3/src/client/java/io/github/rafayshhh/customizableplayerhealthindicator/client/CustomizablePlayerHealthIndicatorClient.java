@@ -36,7 +36,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
- * Main client entrypoint for Customizable Player Health Indicator.
+ * Main client entrypoint for Shhh Player Health Indicators.
  * Handles keybinding registration, comprehensive command registration, tick event consumption, and user feedback.
  */
 public class CustomizablePlayerHealthIndicatorClient implements ClientModInitializer {

@@ -1,12 +1,12 @@
 {
-	"modmenu.nameTranslation.customizable-player-health-indicator": "Customizable Player Health Indicator",
-	"modmenu.descriptionTranslation.customizable-player-health-indicator": "A modern, highly customizable client-side player health indicator mod for Minecraft with authentic textures, lifesteal support, client commands, and multiple presets.",
+	"modmenu.nameTranslation.customizable-player-health-indicator": "Shhh Player Health Indicators",
+	"modmenu.descriptionTranslation.customizable-player-health-indicator": "See player health and absorption above or below name tags using the values the server shares.",
 
-	"key.category.customizable-player-health-indicator.main": "Customizable Player Health Indicator",
+	"key.category.customizable-player-health-indicator.main": "Shhh Player Health Indicators",
 	"key.customizable-player-health-indicator.toggle": "Toggle Health Indicators",
 	"key.customizable-player-health-indicator.settings": "Open Settings Screen",
 
-	"customizable-player-health-indicator.config.title": "Customizable Player Health Indicator Settings",
+	"customizable-player-health-indicator.config.title": "Shhh Player Health Indicators Settings",
 	"customizable-player-health-indicator.config.enabled": "Health Indicators",
 	"customizable-player-health-indicator.config.preset": "Preset",
 	"customizable-player-health-indicator.config.position": "Position",
@@ -59,8 +59,8 @@
 	"customizable-player-health-indicator.command.color_grading_status": "Dynamic color grading: %s",
 	"customizable-player-health-indicator.command.scoreboard_status": "Scoreboard fallback: %s",
 	"customizable-player-health-indicator.command.reset_success": "All settings have been reset to factory defaults.",
-	"customizable-player-health-indicator.command.status_title": "=== Customizable Player Health Indicator Status ===",
-	"customizable-player-health-indicator.command.help_header": "--- Customizable Player Health Indicator Commands ---",
+	"customizable-player-health-indicator.command.status_title": "=== Shhh Player Health Indicators Status ===",
+	"customizable-player-health-indicator.command.help_header": "--- Shhh Player Health Indicators Commands ---",
 	"customizable-player-health-indicator.command.help_open_gui": "Open settings screen",
 	"customizable-player-health-indicator.command.help_toggle": "Quick toggle ON / OFF",
 	"customizable-player-health-indicator.command.help_preset": "Directly switch display preset"

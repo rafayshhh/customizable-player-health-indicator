@@ -2,13 +2,13 @@
 	"schemaVersion": 1,
 	"id": "customizable-player-health-indicator",
 	"version": "${version}",
-	"name": "Customizable Player Health Indicator",
-	"description": "A modern, highly customizable client-side player health indicator mod for Minecraft with authentic textures, lifesteal support, client commands, and multiple presets.",
+	"name": "Shhh Player Health Indicators",
+	"description": "See player health and absorption above or below name tags using the values the server shares.",
 	"authors": [
 		"RafayShhh"
 	],
 	"contact": {
-		"homepage": "https://github.com/rafayshhh/customizable-player-health-indicator",
+		"homepage": "https://www.curseforge.com/minecraft/mc-mods/customizable-player-health-indicator",
 		"sources": "https://github.com/rafayshhh/customizable-player-health-indicator",
 		"issues": "https://github.com/rafayshhh/customizable-player-health-indicator/issues"
 	},

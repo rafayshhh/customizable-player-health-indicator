@@ -13,7 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Thread-safe configuration manager for Customizable Player Health Indicator.
+ * Thread-safe configuration manager for Shhh Player Health Indicators.
  * Handles loading, dirty-check saving, sanitization, and automatic error recovery.
  */
 public class CustomizableHealthConfig {
