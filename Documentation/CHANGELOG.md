@@ -1,5 +1,9 @@
 # Changelog
 
+## Clarification · 2026-12-19
+
+The Lifesteal display uses available health and scoreboard data. Servers can hide or replace those values.
+
 All notable changes to the "Customizable Player Health Indicator" project are documented in this file.
 
 ## [1.0.0+mc26.3] - Initial release and bug fixes (Minecraft 26.3)
