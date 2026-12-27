@@ -8,6 +8,8 @@ See player health and absorption above or below name tags using the values the s
 
 ## Installation
 
+For **Fabric 26.3**, open [GitHub release v1.0.0](https://github.com/rafayshhh/customizable-player-health-indicator/releases/tag/v1.0.0%2Bmc26.3) and select `customizable-player-health-indicator-1.0.0+mc26.3.jar` under **Assets**.
+
 | Minecraft Java | Loader | Required mods | Optional |
 | --- | --- | --- | --- |
 | 26.3 · Java 25 | Fabric 0.20.1+ | [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) for 26.3 | Mod Menu |
